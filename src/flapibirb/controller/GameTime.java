@@ -11,10 +11,10 @@ public class GameTime {
 
     public GameTime(Game game) {
         JTable table = game.getGameTable();
-        Bird bird = game.getBird();
         int rows = game.getRows();
 
         timer = new Timer(5, e -> {
+            Bird bird = game.getBird(); // when the bird is reset, it will grab a new bird instead of holding onto the dead one
             game.handleObjects();
 
             if (bird.isAlive()) {
@@ -39,6 +39,12 @@ public class GameTime {
                             break;
                         }
                     }
+                }
+            } else if (ticks % 2 == 0) {
+                // let the dead bird finish its jump and fall to the floor before showing the dialog
+                if (bird.updateDeathFall(rows)) {
+                    stop();
+                    SwingUtilities.invokeLater(game::onGameOver);
                 }
             }
 

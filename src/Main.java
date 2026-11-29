@@ -4,6 +4,8 @@
 import flapibirb.view.Game;
 import flapibirb.view.StartLeaderboardDialog;
 
+import javax.swing.*;
+
 class GameInstance {
 
     private static StartLeaderboardDialog SLDInstance= null;
@@ -15,21 +17,17 @@ class GameInstance {
         if (SLDInstance == null) {
             SLDInstance = new StartLeaderboardDialog();
             SLDInstance.setModal(true);
-            SLDInstance.setVisible(true);
-            return SLDInstance;
         }
 
-        return null;
+        return SLDInstance;
     }
 
     public static Game getInstanceOfGame() {
         if (GInstance == null) {
             GInstance = new Game();
-            GInstance.setVisible(true);
-            return GInstance;
         }
 
-        return null;
+        return GInstance;
     }
 
 }
@@ -38,9 +36,15 @@ class GameInstance {
 public class Main {
     public static void main(String[] args) {
 
-        while (true) {
-            StartLeaderboardDialog SLD = GameInstance.getInstanceOfSLD();
-            Game G = GameInstance.getInstanceOfGame();
-        }
+        SwingUtilities.invokeLater(() -> {
+            StartLeaderboardDialog sld = GameInstance.getInstanceOfSLD();
+            sld.setVisible(true); // blocks until player clicks play or closes
+
+            if (sld.isStarted()) {
+                Game game = GameInstance.getInstanceOfGame();
+                game.setPlayerName(sld.getPlayerName());
+                game.setVisible(true);
+            }
+        });
     }
 }
