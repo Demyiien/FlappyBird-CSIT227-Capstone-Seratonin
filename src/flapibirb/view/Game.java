@@ -1,12 +1,12 @@
 package flapibirb.view;
 
+import flapibirb.controller.BirdFactory;
+import flapibirb.controller.BirdType;
 import flapibirb.controller.GameTime;
-import flapibirb.controller.SoundManager;
-import flapibirb.model.Bird;
-import flapibirb.model.CoolBird;
 import flapibirb.model.Pipe;
 import flapibirb.model.Point;
 import flapibirb.model.Scoreboard;
+import flapibirb.controller.BirdInterface;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -26,8 +26,7 @@ public class Game extends JFrame {
     private final int cols = 64;
     private final int cellSize = 24;
 
-    private Bird bird;
-    private String playerName = "Player";
+    private BirdInterface bird;
     private final ArrayList<Pipe> pipes = new ArrayList<>();
     private final Point cameraPos = new Point(0, 0);
     private final Scoreboard scoreboard = new Scoreboard();
@@ -35,17 +34,16 @@ public class Game extends JFrame {
     private GameTime gameTime;
     private final Timer scoreTimer;
 
+    private boolean dead = false;
 
-    public Game() {
+    public Game(BirdType birdType, String playerName) {
         loadScoreFont();
 
-        // Initialize the bird (using Point(x=col, y=row)) and game table
-        bird = new CoolBird("Player", new Point(8, 14), cellSize);
+        bird = BirdFactory.create(birdType, playerName, new Point(8, 14), cellSize);
         initializeTable();
 
         scoreTimer = new Timer(1000, e -> {
             if (bird.isAlive()) {
-                SoundManager.play("point");
                 scoreboard.increment();
                 mainPanel.repaint();
             } else {
@@ -72,7 +70,7 @@ public class Game extends JFrame {
                 JLabel cell = (JLabel) super.getTableCellRendererComponent(
                         table, value, isSelected, hasFocus, row, column);
 
-                // clear cell defaults so previous icons don't repeat on empty cells
+                // Clear cell defaults so previous icons don't repeat on empty cells
                 cell.setOpaque(false);
                 cell.setBackground(new Color(0, 0, 0, 0));
                 cell.setBorder(null);
@@ -81,7 +79,7 @@ public class Game extends JFrame {
 
                 int worldCol = column + getCameraX();
 
-                // layer order: BGPhoto (mainPanel) -> Pipe -> Bird
+                // Layer order: BGPhoto (mainPanel) -> Pipe -> Bird
                 birdLayerIcon = bird.getIconAt(new Point(worldCol, row));
                 pipeLayerIcon = null;
                 for (Pipe pipe : pipes) {
@@ -107,7 +105,7 @@ public class Game extends JFrame {
             }
         });
 
-        // wait for the first jump key press to start GameTime & scoreboard, and require key release between jumps
+        // Wait for the first jump key press to start GameTime & scoreboard, and require key release between jumps
         KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(e -> {
             int code = e.getKeyCode();
             if (code == KeyEvent.VK_SPACE || code == KeyEvent.VK_UP || code == KeyEvent.VK_W) {
@@ -127,11 +125,6 @@ public class Game extends JFrame {
             }
             return false;
         });
-
-        SoundManager.load("fly", "assets/sounds/flappy-bird-fly.wav");
-        SoundManager.load("point", "assets/sounds/flappy-bird-point.wav");
-        SoundManager.load("hit", "assets/sounds/flappy-bird-die-punch.wav");
-        SoundManager.load("die", "assets/sounds/flappy-bird-die.wav");
     }
 
     private void loadScoreFont() {
@@ -209,9 +202,7 @@ public class Game extends JFrame {
         return gameTable;
     }
 
-    public Bird getBird() {
-        return bird;
-    }
+    public BirdInterface getBird() { return bird; }
 
     public ArrayList<Pipe> getPipes() {
         return pipes;
@@ -245,44 +236,29 @@ public class Game extends JFrame {
         pipes.removeIf(pipe -> pipe.getCol() - getCameraX() <= -3);
     }
 
-    public void setPlayerName(String playerName) {
-        this.playerName = playerName;
-    }
-
-    public void onGameOver() {
-        scoreTimer.stop();
-        StartLeaderboardDialog.writeScore(playerName, scoreboard.getCounter());
-
-        StartLeaderboardDialog dialog = new StartLeaderboardDialog();
-        dialog.setPlayButtonText("Play Again");
-        dialog.setModal(true);
-        dialog.setVisible(true);
-
-        if (dialog.isStarted()) {
-            setPlayerName(dialog.getPlayerName());
-            resetGame();
-        } else {
-            dispose();
-            System.exit(0);
-        }
-    }
-
-    private void resetGame() {
-        bird = new CoolBird(playerName, new Point(8, 14), cellSize); // new birb
-        pipes.clear();
-        cameraPos.x = 0;
-        scoreboard.reset();
-        mainPanel.repaint();
-    }
-
     public void addPipe() {
         pipes.add(new Pipe(cols + 1 + getCameraX(), rows, cellSize));
     }
 
+    public boolean isDead() {
+        return dead;
+    }
+
+    public void die() {
+        dead = true;
+    }
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            Game screen = new Game();
+            StartLeaderboardDialog start = new StartLeaderboardDialog();
+            start.setVisible(true);
+
+            if (!start.isStarted()) {
+                System.exit(0);
+            }
+
+            BirdType type = BirdType.fromChoice(start.getSelectedBirb());
+            Game screen = new Game(type, start.getPlayerName());
             screen.setVisible(true);
         });
     }
