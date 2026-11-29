@@ -146,7 +146,7 @@ public abstract class Bird implements GObject {
             setRotationAngle(rotationAngle + rotateStep);
         }
     }
-    // lets the birb arc up and fall to the floor (swoon yarne hahaha), returns when it lands
+    // lets the bird arc up and fall to the floor, returning true when it lands
     public boolean updateDeathFall(int rows) {
         velocity = Math.min(MAX_FALL_VELOCITY, velocity + gravity);
         pos.y += velocity;
