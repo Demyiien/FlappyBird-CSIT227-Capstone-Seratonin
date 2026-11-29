@@ -196,25 +196,17 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
         setContentPane(pnlMain);
         setTitle("Flappy Birb");
         setModal(true);
-        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
-        addWindowListener(new WindowAdapter() {
-            @Override
-            public void windowClosing(WindowEvent e) {
-                JOptionPane.showMessageDialog(
-                        StartLeaderboardDialog.this,
-                        "Please enter your name and click Start to play!",
-                        "Start Game Required",
-                        JOptionPane.WARNING_MESSAGE
-                );
-                tfName.requestFocus();
-            }
-        });
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         pack();
         setLocationRelativeTo(null);
     }
 
     public String getPlayerName() {
         return tfName.getText().trim();
+    }
+
+    public void setPlayButtonText(String text) {
+        playButton.setText(text);
     }
 
     public int getSelectedBirb() {
@@ -231,7 +223,8 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
     }
 
     // file writing
-    private void writeScore(String playerName, int score) {
+    // public static allows game to call SLD.writeScore() without needing to open dialog object
+    public static void writeScore(String playerName, int score) {
         String cleanName = playerName.trim().replace(",", " ").replace(":", " ");
         List<String[]> entries = readAllFromFile();
 
@@ -248,8 +241,11 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
         }
 
         try (BufferedWriter bw = new BufferedWriter(new FileWriter(leaderboardFile))) {
+            bw.write("Leaderboard");
+            bw.newLine();
+            bw.newLine();
             for (String[] entry : entries) {
-                bw.write(entry[0] + "," + entry[1]);
+                bw.write(entry[0] + ": " + entry[1]);
                 bw.newLine();
             }
         } catch (IOException e) {
@@ -258,7 +254,7 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
     }
 
     // file reading with column-count and NumberFormatException guards
-    private List<String[]> readAllFromFile() {
+    private static List<String[]> readAllFromFile() {
         List<String[]> entries = new ArrayList<>();
         File file = new File(leaderboardFile);
         if (!file.exists()) {
@@ -493,7 +489,6 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
             }
 
             started = true;
-            writeScore(playerName, 20);
             loadTop10();
             dispose();
         }
@@ -615,10 +610,5 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
 
         g2.dispose();
         return finalImg;
-    }
-
-    public static void main(String[] args) {
-        StartLeaderboardDialog app = new StartLeaderboardDialog();
-        app.setVisible(true);
     }
 }

@@ -146,6 +146,32 @@ public abstract class Bird implements GObject {
             setRotationAngle(rotationAngle + rotateStep);
         }
     }
+    // lets the bird arc up and fall to the floor, returning true when it lands
+    public boolean updateDeathFall(int rows) {
+        velocity = Math.min(MAX_FALL_VELOCITY, velocity + gravity);
+        pos.y += velocity;
+
+        if (pos.y < 0.0) {
+            pos.y = 0.0;
+            velocity = 0.0;
+        }
+
+        if (velocity < FALL_ROTATE_THRESHOLD) {
+            setRotationAngle(JUMP_UP_ANGLE);
+        } else {
+            double rotateStep = FALL_ROTATE_BASE_SPEED + (velocity * FALL_ROTATE_VEL_SCALE);
+            setRotationAngle(rotationAngle + rotateStep);
+        }
+
+        double maxRow = rows - 2;
+        if (pos.y >= maxRow) {
+            pos.y = maxRow;
+            velocity = 0.0;
+            return true;
+        }
+
+        return false;
+    }
 
     public void setRotationAngle(double angleDegrees) {
         rotationAngle = Math.max(JUMP_UP_ANGLE, Math.min(MAX_FALL_ANGLE, angleDegrees));
@@ -161,7 +187,8 @@ public abstract class Bird implements GObject {
         SoundManager.play("hit");
         SoundManager.play("die");
         isAlive = false;
-        velocity = 0.0;
+        velocity = JUMP_VELOCITY;
+        setRotationAngle(JUMP_UP_ANGLE);
     }
 
     public boolean isFlying() {

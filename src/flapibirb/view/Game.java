@@ -27,6 +27,7 @@ public class Game extends JFrame {
     private final int cellSize = 24;
 
     private Bird bird;
+    private String playerName = "Player";
     private final ArrayList<Pipe> pipes = new ArrayList<>();
     private final Point cameraPos = new Point(0, 0);
     private final Scoreboard scoreboard = new Scoreboard();
@@ -242,6 +243,36 @@ public class Game extends JFrame {
 
     public void handleObjects() {
         pipes.removeIf(pipe -> pipe.getCol() - getCameraX() <= -3);
+    }
+
+    public void setPlayerName(String playerName) {
+        this.playerName = playerName;
+    }
+
+    public void onGameOver() {
+        scoreTimer.stop();
+        StartLeaderboardDialog.writeScore(playerName, scoreboard.getCounter());
+
+        StartLeaderboardDialog dialog = new StartLeaderboardDialog();
+        dialog.setPlayButtonText("Play Again");
+        dialog.setModal(true);
+        dialog.setVisible(true);
+
+        if (dialog.isStarted()) {
+            setPlayerName(dialog.getPlayerName());
+            resetGame();
+        } else {
+            dispose();
+            System.exit(0);
+        }
+    }
+
+    private void resetGame() {
+        bird = new CoolBird(playerName, new Point(8, 14), cellSize); // new birb
+        pipes.clear();
+        cameraPos.x = 0;
+        scoreboard.reset();
+        mainPanel.repaint();
     }
 
     public void addPipe() {
