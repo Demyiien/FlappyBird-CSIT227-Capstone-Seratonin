@@ -16,12 +16,12 @@ class GameInstance {
             SLDInstance.setModal(true);
         }
 
-        return SLDInstance;
-    }
+            return SLDInstance;
+        }
 
-    public static Game getInstanceOfGame() {
-        if (GInstance == null) {
-            GInstance = new Game();
+        public static Game getInstanceOfGame() {
+            if (GInstance == null) {
+                GInstance = new Game();
         }
 
         return GInstance;

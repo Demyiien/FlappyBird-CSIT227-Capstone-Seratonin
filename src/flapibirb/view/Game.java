@@ -33,6 +33,9 @@ public class Game extends JFrame {
 
     private final Scoreboard scoreboard = new Scoreboard();
     private GameTime gameTime;
+    private final Timer scoreTimer;
+    private boolean gameOverShown = false;
+
 
     public Game() {
         cellSize = Math.min(24, Toolkit.getDefaultToolkit().getScreenSize().width/cols/6*6);
@@ -99,6 +102,9 @@ public class Game extends JFrame {
 
         // wait for the first jump key press to start GameTime & scoreboard, and require key release between jumps
         KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(e -> {
+            if (!isActive() || !bird.isAlive()) {
+                return false;
+            }
             int code = e.getKeyCode();
             if (code == KeyEvent.VK_SPACE || code == KeyEvent.VK_UP || code == KeyEvent.VK_W) {
                 if (e.getID() == KeyEvent.KEY_PRESSED) {
@@ -241,10 +247,20 @@ public class Game extends JFrame {
     }
 
     public void onGameOver() {
+        if (gameOverShown) {
+            return;
+        }
+        gameOverShown = true;
+        scoreTimer.stop();
+        int finalScore = scoreboard.getCounter();
+        int previousBest = StartLeaderboardDialog.getBestScore(playerName);
+        boolean isNewBest = finalScore > previousBest;
+        int bestScore = Math.max(previousBest, finalScore);
+        StartLeaderboardDialog.writeScore(playerName, finalScore);
         StartLeaderboardDialog.writeScore(playerName, scoreboard.getCounter());
 
         StartLeaderboardDialog dialog = new StartLeaderboardDialog();
-        dialog.setPlayButtonText("Play Again");
+        dialog.setGameOverMode(playerName, finalScore, bestScore, isNewBest);
         dialog.setModal(true);
         dialog.setVisible(true);
 
@@ -258,11 +274,13 @@ public class Game extends JFrame {
     }
 
     private void resetGame() {
+        gameOverShown = false;
         bird = new CoolBird(playerName, new Point(8, 14), cellSize); // new birb
         pipes.clear();
         cameraPos.x = 0;
         gameTime.resetGameTime();
         scoreboard.reset();
+        gameTime.reset();
         mainPanel.repaint();
     }
 

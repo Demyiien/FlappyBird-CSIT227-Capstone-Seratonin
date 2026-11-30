@@ -94,4 +94,9 @@ public class GameTime {
     public void stop() {
         timer.stop();
     }
+
+    public void reset() {
+        timer.stop();
+        ticks = 0;
+    }
 }
