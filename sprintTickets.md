@@ -14,10 +14,10 @@ The development roadmap follows our agreed architectural design:
 | **TICK-01** | Modular OOP Architecture Setup | `model`, `controller` | High | ✅ Done (TJ) |
 | **TICK-02** | Bird Physics & Jump Mechanics | `model`, `controller` | High | ✅ Done (Josh) |
 | **TICK-03** | Pipe Generation, Slicing & Leftward Movement | `model`, `view` | High | ✅ Done (Dom) |
-| **TICK-04** | Collision Detection & Game Flow Trigger | `controller` | High | 📝 Ready for Dev (Name) |
-| **TICK-05** | Unified Start / Leaderboard / Bird Select Dialog | `view`, `model` | High | 🚧 In Progress (Liyah) |
-| **TICK-06** | Leaderboard File Handling & Persistence | `data`, `model` | High | 🚧 In Progress (Liyah) |
-| **TICK-07** | In-Game Scoreboard & HUD Integration | `view`, `controller` | Medium | 🚧 In Progress (Trin) |
+| **TICK-04** | Collision Detection & Game Flow Trigger | `controller` | High | ✅ Done (Dom) |
+| **TICK-05** | Unified Start / Leaderboard / Bird Select Dialog | `view`, `model` | High | ✅ Done (Liyah) |
+| **TICK-06** | Leaderboard File Handling & Persistence | `data`, `model` | High | ✅ Done (Liyah) |
+| **TICK-07** | In-Game Scoreboard & HUD Integration | `view`, `controller` | Medium | ✅ Done (Trin) |
 | **TICK-08** | Sound Effects & Audio Manager (Optional) | `flapibirb.controller` | Low | ✅ Done (Josh) |
 
 ---
@@ -57,9 +57,9 @@ The development roadmap follows our agreed architectural design:
 * **Package Target:** `flapibirb.controller`
 * **Description:** Detect when the 2x2 bird collides with any active pipe segment or floor boundary, then pause the loop and show the Game Over dialog.
 * **Acceptance Criteria:**
-  - [ ] Exact collision check between the bird's 2x2 bounding box and pipe column cells.
-  - [ ] Floor / ceiling collision checks.
-  - [ ] Instantly stops the timer on collision and triggers the unified popup in "Game Over" mode.
+  - [x] Exact collision check between the bird's 2x2 bounding box and pipe column cells.
+  - [x] Floor / ceiling collision checks.
+  - [x] Instantly stops the timer on collision and triggers the unified popup in "Game Over" mode.
 
 #### TICK-05: Unified Start / Leaderboard / Bird Select Dialog
 * **Package Target:** `flapibirb.view`
@@ -71,7 +71,7 @@ The development roadmap follows our agreed architectural design:
     - "Start Game" / "Play Again" button.
   - [x] **Right Side:**
     - Leaderboard table (`JTable`) displaying Top 10 scores (`Rank`, `Name`, `Score`, `Birb`).
-  - [ ] Modal blocks gameplay until player enters a valid name and clicks "Start".
+  - [x] Modal blocks gameplay until player enters a valid name and clicks "Start".
 
 #### TICK-06: Leaderboard File Handling & Persistence
 * **Package Target:** `data.LeaderboardManager`, `flapibirb.model`

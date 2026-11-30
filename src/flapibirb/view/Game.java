@@ -30,11 +30,9 @@ public class Game extends JFrame {
     private String playerName = "Player";
     private final ArrayList<Pipe> pipes = new ArrayList<>();
     private final Point cameraPos = new Point(0, 0);
+
     private final Scoreboard scoreboard = new Scoreboard();
-
     private GameTime gameTime;
-    private final Timer scoreTimer;
-
 
     public Game() {
         loadScoreFont();
@@ -42,16 +40,6 @@ public class Game extends JFrame {
         // Initialize the bird (using Point(x=col, y=row)) and game table
         bird = new CoolBird("Player", new Point(8, 14), cellSize);
         initializeTable();
-
-        scoreTimer = new Timer(1000, e -> {
-            if (bird.isAlive()) {
-                SoundManager.play("point");
-                scoreboard.increment();
-                mainPanel.repaint();
-            } else {
-                ((Timer) e.getSource()).stop();
-            }
-        });
 
         setTitle("Flappy Birb");
         setContentPane(mainPanel);
@@ -114,9 +102,6 @@ public class Game extends JFrame {
                 if (e.getID() == KeyEvent.KEY_PRESSED) {
                     if (!gameTime.isRunning()) {
                         gameTime.start();
-                    }
-                    if (!scoreTimer.isRunning()) {
-                        scoreTimer.start();
                     }
                     bird.jump();
                     return true;
@@ -205,6 +190,10 @@ public class Game extends JFrame {
         mainPanel.add(gameTable, new GridBagConstraints());
     }
 
+    public JPanel getMainPanel() {
+        return mainPanel;
+    }
+
     public JTable getGameTable() {
         return gameTable;
     }
@@ -250,7 +239,6 @@ public class Game extends JFrame {
     }
 
     public void onGameOver() {
-        scoreTimer.stop();
         StartLeaderboardDialog.writeScore(playerName, scoreboard.getCounter());
 
         StartLeaderboardDialog dialog = new StartLeaderboardDialog();
