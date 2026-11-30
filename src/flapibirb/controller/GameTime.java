@@ -17,6 +17,7 @@ public class GameTime {
     private int nextPipe = 0;
 
     public GameTime(Game game) {
+        resetGameTime();
         JTable table = game.getGameTable();
         int rows = game.getRows();
 
