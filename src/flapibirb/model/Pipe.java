@@ -20,6 +20,12 @@ public class Pipe implements GObject {
     private static ImageIcon hoseCenterIcon;
     private static ImageIcon hoseRightIcon;
 
+    public enum ObjectStatus {
+        OUT,
+        IN,
+        BETWEEN
+    };
+
     private final int pipeX;
     private final int pipeY;
     private final int width;
@@ -95,12 +101,17 @@ public class Pipe implements GObject {
     }
 
     // check aabb overlap between the bird hitbox (x, y, w, h) and the top/bottom pipe segments
-    public boolean inPipe(double x, double y, int w, int h) {
+    public ObjectStatus inPipe(double x, double y, int w, int h) {
         boolean overlapsX = x < pipeX + width && x + w > pipeX;
         if (!overlapsX) {
-            return false;
+            return ObjectStatus.OUT;
         }
-        return y < pipeY || y + h > pipeY + height;
+        else {
+            if (y < pipeY || y + h > pipeY + height) {
+                return ObjectStatus.IN;
+            }
+            return ObjectStatus.BETWEEN;
+        }
     }
 
     public int getCol() {

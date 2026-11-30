@@ -4,6 +4,9 @@ import javax.swing.*;
 import flapibirb.model.*;
 import flapibirb.view.Game;
 
+import static flapibirb.model.Pipe.ObjectStatus.OUT;
+import static flapibirb.model.Pipe.ObjectStatus.BETWEEN;
+
 public class GameTime {
 
     private final Timer timer;
@@ -33,11 +36,26 @@ public class GameTime {
                 if (bird.getPos().y >= rows - 2) {
                     bird.die();
                 } else {
+                    boolean outOfPipe = true;
                     for (Pipe pipe : game.getPipes()) {
-                        if (pipe.inPipe(bird.getPos().x, bird.getPos().y, 2, 2)) {
+                        if (pipe.inPipe(bird.getPos().x, bird.getPos().y, 2, 2) == Pipe.ObjectStatus.IN) {
                             bird.die();
                             break;
+                        } else if (outOfPipe && pipe.inPipe(bird.getPos().x, bird.getPos().y, 2, 2) ==
+                                Pipe.ObjectStatus.BETWEEN
+                        ) {
+                            outOfPipe = false;
                         }
+                    }
+                    if (bird.isAlive() && !outOfPipe) {
+                        bird.setStatus(BETWEEN);
+                    } else if (bird.isAlive() && outOfPipe) {
+                        if (bird.getStatus() == BETWEEN) {
+                            SoundManager.play("point");
+                            game.getScoreboard().add(10);
+                            game.getMainPanel().repaint();
+                        }
+                        bird.setStatus(OUT);
                     }
                 }
             } else if (ticks % 2 == 0) {
