@@ -33,7 +33,6 @@ public class Game extends JFrame {
 
     private final Scoreboard scoreboard = new Scoreboard();
     private GameTime gameTime;
-    private final Timer scoreTimer;
     private boolean gameOverShown = false;
 
 
@@ -251,7 +250,6 @@ public class Game extends JFrame {
             return;
         }
         gameOverShown = true;
-        scoreTimer.stop();
         int finalScore = scoreboard.getCounter();
         int previousBest = StartLeaderboardDialog.getBestScore(playerName);
         boolean isNewBest = finalScore > previousBest;
