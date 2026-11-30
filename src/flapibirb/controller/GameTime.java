@@ -11,10 +11,10 @@ public class GameTime {
 
     public GameTime(Game game) {
         JTable table = game.getGameTable();
-        BirdInterface bird = game.getBird();
         int rows = game.getRows();
 
         timer = new Timer(5, e -> {
+            Bird bird = game.getBird(); // when the bird is reset, it will grab a new bird instead of holding onto the dead one
             game.handleObjects();
 
             if (bird.isAlive()) {
@@ -24,33 +24,29 @@ public class GameTime {
                 if (ticks % 7 == 0) {
                     bird.setCol(bird.getCol() + 1);
                     game.setCameraX(game.getCameraX() + 1);
-
-                    if (!game.isDead()) {
-                        if ((int) bird.getPos().y == rows - 2) {
-                            System.out.println("dead");
-                            game.die();
-                        } else if (!game.getPipes().isEmpty()) {
-                            for (Pipe i : game.getPipes()) {
-                                if (i.inPipe(bird.getPos().x, bird.getPos().y, 2, 2)) game.die();
-                            }
-                        }
-                    }
-                    else {
-                        bird.jump();
-                    }
                 }
                 if (ticks % 125 == 0) {
                     game.addPipe();
                 }
-            }
 
-            // System.out.println("dead = " + game.isDead());
-            /* for (Pipe i: game.getPipes()) {
-                if (i.inPipe(bird.getPos().x, bird.getPos().y, 2, 2) && game.isDead() == 0) {
-                    game.toggleDead();
-                    break;
+                // check floor and pipe collisions every tick so fast falls don't skip past
+                if (bird.getPos().y >= rows - 2) {
+                    bird.die();
+                } else {
+                    for (Pipe pipe : game.getPipes()) {
+                        if (pipe.inPipe(bird.getPos().x, bird.getPos().y, 2, 2)) {
+                            bird.die();
+                            break;
+                        }
+                    }
                 }
-            } */
+            } else if (ticks % 2 == 0) {
+                // let the dead bird finish its jump and fall to the floor before showing the dialog
+                if (bird.updateDeathFall(rows)) {
+                    stop();
+                    SwingUtilities.invokeLater(game::onGameOver);
+                }
+            }
 
             table.repaint();
             ticks++;
