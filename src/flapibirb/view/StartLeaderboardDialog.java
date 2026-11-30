@@ -73,7 +73,7 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
         Font tableBodyFont = loadCustomFont("/PressStart2P-Regular.ttf", 11f);
 
         // pre-render the solid white "FlappyBirb" sign and bird sprite synchronously
-        cachedBannerImg = createSolidFlappyBanner("FlappyBirb", bannerFont);
+        cachedBannerImg = createSolidFlappyBanner("FLAPPYBIRB", bannerFont);
         cachedBannerBirdImg = loadSyncScaledImage("/flappy-icon.png", 68, 68);
 
         // initialize birbGroup ButtonGroup

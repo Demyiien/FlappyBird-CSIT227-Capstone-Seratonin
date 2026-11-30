@@ -4,12 +4,20 @@ import javax.swing.*;
 import flapibirb.model.*;
 import flapibirb.view.Game;
 
+import java.util.Random;
+
+import static flapibirb.model.Pipe.ObjectStatus.OUT;
+import static flapibirb.model.Pipe.ObjectStatus.BETWEEN;
+
 public class GameTime {
 
+    private static final Random RANDOM = new Random();
     private final Timer timer;
     private long ticks = 0;
+    private int nextPipe = 0;
 
     public GameTime(Game game) {
+        resetGameTime();
         JTable table = game.getGameTable();
         int rows = game.getRows();
 
@@ -25,19 +33,35 @@ public class GameTime {
                     bird.setCol(bird.getCol() + 1);
                     game.setCameraX(game.getCameraX() + 1);
                 }
-                if (ticks % 125 == 0) {
+                if (ticks == nextPipe) {
                     game.addPipe();
+                    nextPipe += RANDOM.nextInt(100, 125);
                 }
 
                 // check floor and pipe collisions every tick so fast falls don't skip past
                 if (bird.getPos().y >= rows - 2) {
                     bird.die();
                 } else {
+                    boolean outOfPipe = true;
                     for (Pipe pipe : game.getPipes()) {
-                        if (pipe.inPipe(bird.getPos().x, bird.getPos().y, 2, 2)) {
+                        if (pipe.inPipe(bird.getPos().x, bird.getPos().y, 2, 2) == Pipe.ObjectStatus.IN) {
                             bird.die();
                             break;
+                        } else if (outOfPipe && pipe.inPipe(bird.getPos().x, bird.getPos().y, 2, 2) ==
+                                Pipe.ObjectStatus.BETWEEN
+                        ) {
+                            outOfPipe = false;
                         }
+                    }
+                    if (bird.isAlive() && !outOfPipe) {
+                        bird.setStatus(BETWEEN);
+                    } else if (bird.isAlive() && outOfPipe) {
+                        if (bird.getStatus() == BETWEEN) {
+                            SoundManager.play("point");
+                            game.getScoreboard().increment();
+                            game.getMainPanel().repaint();
+                        }
+                        bird.setStatus(OUT);
                     }
                 }
             } else if (ticks % 2 == 0) {
@@ -51,6 +75,10 @@ public class GameTime {
             table.repaint();
             ticks++;
         });
+    }
+
+    public void resetGameTime() {
+        nextPipe = 0;
     }
 
     public void start() {

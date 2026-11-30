@@ -24,35 +24,27 @@ public class Game extends JFrame {
 
     private final int rows = 32;
     private final int cols = 64;
-    private final int cellSize = 24;
+    private final int cellSize;
 
     private Bird bird;
     private String playerName = "Player";
     private final ArrayList<Pipe> pipes = new ArrayList<>();
     private final Point cameraPos = new Point(0, 0);
-    private final Scoreboard scoreboard = new Scoreboard();
 
+    private final Scoreboard scoreboard = new Scoreboard();
     private GameTime gameTime;
     private final Timer scoreTimer;
     private boolean gameOverShown = false;
 
 
     public Game() {
+        cellSize = Math.min(24, Toolkit.getDefaultToolkit().getScreenSize().width/cols/6*6);
+
         loadScoreFont();
 
         // Initialize the bird (using Point(x=col, y=row)) and game table
         bird = new CoolBird("Player", new Point(8, 14), cellSize);
         initializeTable();
-
-        scoreTimer = new Timer(1000, e -> {
-            if (bird.isAlive()) {
-                SoundManager.play("point");
-                scoreboard.increment();
-                mainPanel.repaint();
-            } else {
-                ((Timer) e.getSource()).stop();
-            }
-        });
 
         setTitle("Flappy Birb");
         setContentPane(mainPanel);
@@ -118,9 +110,6 @@ public class Game extends JFrame {
                 if (e.getID() == KeyEvent.KEY_PRESSED) {
                     if (!gameTime.isRunning()) {
                         gameTime.start();
-                    }
-                    if (!scoreTimer.isRunning()) {
-                        scoreTimer.start();
                     }
                     bird.jump();
                     return true;
@@ -209,6 +198,10 @@ public class Game extends JFrame {
         mainPanel.add(gameTable, new GridBagConstraints());
     }
 
+    public JPanel getMainPanel() {
+        return mainPanel;
+    }
+
     public JTable getGameTable() {
         return gameTable;
     }
@@ -264,6 +257,7 @@ public class Game extends JFrame {
         boolean isNewBest = finalScore > previousBest;
         int bestScore = Math.max(previousBest, finalScore);
         StartLeaderboardDialog.writeScore(playerName, finalScore);
+        StartLeaderboardDialog.writeScore(playerName, scoreboard.getCounter());
 
         StartLeaderboardDialog dialog = new StartLeaderboardDialog();
         dialog.setGameOverMode(playerName, finalScore, bestScore, isNewBest);
@@ -284,6 +278,7 @@ public class Game extends JFrame {
         bird = new CoolBird(playerName, new Point(8, 14), cellSize); // new birb
         pipes.clear();
         cameraPos.x = 0;
+        gameTime.resetGameTime();
         scoreboard.reset();
         gameTime.reset();
         mainPanel.repaint();

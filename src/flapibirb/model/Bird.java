@@ -13,6 +13,7 @@ public abstract class Bird implements GObject {
     private String name;
     private int score;
     private boolean isAlive;
+    private Pipe.ObjectStatus status = Pipe.ObjectStatus.OUT;
     private double velocity;
     private double gravity;
 
@@ -239,6 +240,14 @@ public abstract class Bird implements GObject {
 
     public Point getPos() {
         return pos;
+    }
+
+    public Pipe.ObjectStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(Pipe.ObjectStatus s) {
+        status = s;
     }
 
     public void setPos(Point pos) {

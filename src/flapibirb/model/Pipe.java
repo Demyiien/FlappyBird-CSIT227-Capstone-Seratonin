@@ -11,7 +11,7 @@ public class Pipe implements GObject {
 
     private static final Random RANDOM = new Random();
 
-    // cached pipe sprites so we don't reload 6 pngs from disk on every pipe spawn
+    // cached pipe sprites so we don't reload 6 PNGs from disk on every pipe spawn
     private static int cachedCellSize = -1;
     private static ImageIcon tipLeftIcon;
     private static ImageIcon tipCenterIcon;
@@ -19,6 +19,12 @@ public class Pipe implements GObject {
     private static ImageIcon hoseLeftIcon;
     private static ImageIcon hoseCenterIcon;
     private static ImageIcon hoseRightIcon;
+
+    public enum ObjectStatus {
+        OUT,
+        IN,
+        BETWEEN
+    }
 
     private final int pipeX;
     private final int pipeY;
@@ -60,11 +66,12 @@ public class Pipe implements GObject {
         cachedCellSize = cellSize;
     }
 
-    // draw raw png into an argb buffer sized to cellSize and dispose graphics
+    // draw raw png into an ARGB buffer sized to cellSize and dispose graphics
     private static ImageIcon loadScaledIcon(String path, int cellSize) {
         Image raw = new ImageIcon(path).getImage();
         BufferedImage buf = new BufferedImage(cellSize, cellSize, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g2 = buf.createGraphics();
+        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
         g2.drawImage(raw, 0, 0, cellSize, cellSize, null);
         g2.dispose();
         return new ImageIcon(buf);
@@ -94,13 +101,18 @@ public class Pipe implements GObject {
         return null;
     }
 
-    // check aabb overlap between the bird hitbox (x, y, w, h) and the top/bottom pipe segments
-    public boolean inPipe(double x, double y, int w, int h) {
+    // checks overlap between the bird hitbox (x, y, w, h) and the top/bottom pipe segments
+    public ObjectStatus inPipe(double x, double y, int w, int h) {
         boolean overlapsX = x < pipeX + width && x + w > pipeX;
         if (!overlapsX) {
-            return false;
+            return ObjectStatus.OUT;
         }
-        return y < pipeY || y + h > pipeY + height;
+        else {
+            if (y < pipeY || y + h > pipeY + height) {
+                return ObjectStatus.IN;
+            }
+            return ObjectStatus.BETWEEN;
+        }
     }
 
     public int getCol() {
