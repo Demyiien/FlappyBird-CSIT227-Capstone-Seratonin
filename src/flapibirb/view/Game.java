@@ -24,7 +24,7 @@ public class Game extends JFrame {
 
     private final int rows = 32;
     private final int cols = 64;
-    private final int cellSize = 24;
+    private final int cellSize;
 
     private Bird bird;
     private String playerName = "Player";
@@ -35,6 +35,8 @@ public class Game extends JFrame {
     private GameTime gameTime;
 
     public Game() {
+        cellSize = Math.min(24, Toolkit.getDefaultToolkit().getScreenSize().width/cols/6*6);
+
         loadScoreFont();
 
         // Initialize the bird (using Point(x=col, y=row)) and game table
@@ -259,6 +261,7 @@ public class Game extends JFrame {
         bird = new CoolBird(playerName, new Point(8, 14), cellSize); // new birb
         pipes.clear();
         cameraPos.x = 0;
+        gameTime.resetGameTime();
         scoreboard.reset();
         mainPanel.repaint();
     }
