@@ -296,13 +296,13 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
 
         int rank = getRank(this.gameOverPlayerName, score);
         String medalPath;
-        int medalW = 88;
-        int medalH = 88;
+        int medalW = 64;
+        int medalH = 80;
 
-        if (rank == 1) medalPath = "/goldMedal.png";
-        else if (rank == 2) medalPath = "/silverMedal.png";
-        else if (rank == 3) medalPath = "/bronzeMedal.png";
-        else medalPath = "/noMedal.png";
+        if (rank == 1) medalPath = "/gold-medal.png";
+        else if (rank == 2) medalPath = "/silver-medal.png";
+        else if (rank == 3) medalPath = "/bronze-medal.png";
+        else medalPath = "/no-medal.png";
 
         ImageIcon medalIcon = new ImageIcon(loadSyncScaledImage(medalPath, medalW, medalH));
         JLabel medalLabel = new JLabel(medalIcon);
