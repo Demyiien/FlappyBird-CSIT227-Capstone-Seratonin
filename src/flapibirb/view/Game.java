@@ -1,5 +1,6 @@
 package flapibirb.view;
 
+import flapibirb.controller.GameFacade;
 import flapibirb.controller.GameTime;
 import flapibirb.controller.SoundManager;
 import flapibirb.model.Bird;
@@ -34,15 +35,24 @@ public class Game extends JFrame {
     private final Scoreboard scoreboard = new Scoreboard();
     private GameTime gameTime;
     private boolean gameOverShown = false;
-
+    private final GameFacade facade;
+    private final int selectedBirb;
+    private KeyEventDispatcher keyDispatcher;
 
     public Game() {
+        this("Player", 1, null);
+    }
+
+    public Game(String playerName, int selectedBirb, GameFacade facade) {
+        this.facade = facade;
+        this.selectedBirb = selectedBirb;
+        this.playerName = (playerName != null && !playerName.trim().isEmpty()) ? playerName.trim() : "Player";
         cellSize = Math.min(24, Toolkit.getDefaultToolkit().getScreenSize().width/cols/6*6);
 
         loadScoreFont();
 
         // Initialize the bird (using Point(x=col, y=row)) and game table
-        bird = new CoolBird("Player", new Point(8, 14), cellSize);
+        bird = new CoolBird(this.playerName, new Point(8, 14), cellSize);
         initializeTable();
 
         setTitle("Flappy Birb");
@@ -100,7 +110,7 @@ public class Game extends JFrame {
         });
 
         // wait for the first jump key press to start GameTime & scoreboard, and require key release between jumps
-        KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(e -> {
+        keyDispatcher = e -> {
             if (!isActive() || !bird.isAlive()) {
                 return false;
             }
@@ -118,12 +128,16 @@ public class Game extends JFrame {
                 }
             }
             return false;
-        });
+        };
+        KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(keyDispatcher);
 
-        SoundManager.load("fly", "assets/sounds/flappy-bird-fly.wav");
-        SoundManager.load("point", "assets/sounds/flappy-bird-point.wav");
-        SoundManager.load("hit", "assets/sounds/flappy-bird-die-punch.wav");
-        SoundManager.load("die", "assets/sounds/flappy-bird-die.wav");
+        // Fallback sound loading when Game is constructed directly without GameFacade
+        if (facade == null) {
+            SoundManager.load("fly", "assets/sounds/flappy-bird-fly.wav");
+            SoundManager.load("point", "assets/sounds/flappy-bird-point.wav");
+            SoundManager.load("hit", "assets/sounds/flappy-bird-die-punch.wav");
+            SoundManager.load("die", "assets/sounds/flappy-bird-die.wav");
+        }
     }
 
     private void loadScoreFont() {
@@ -241,11 +255,42 @@ public class Game extends JFrame {
         pipes.removeIf(pipe -> pipe.getCol() - getCameraX() <= -3);
     }
 
+    public GameTime getGameTime() {
+        return gameTime;
+    }
+
+    public int getSelectedBirb() {
+        return selectedBirb;
+    }
+
     public void setPlayerName(String playerName) {
-        this.playerName = playerName;
+        if (playerName != null && !playerName.trim().isEmpty()) {
+            this.playerName = playerName.trim();
+        }
+    }
+
+    public void stopGameLoop() {
+        if (gameTime != null) {
+            gameTime.stop();
+        }
+    }
+
+    // Stops the game loop, removes the global key listener, and closes the frame
+    public void cleanupAndDispose() {
+        stopGameLoop();
+        if (keyDispatcher != null) {
+            KeyboardFocusManager.getCurrentKeyboardFocusManager().removeKeyEventDispatcher(keyDispatcher);
+            keyDispatcher = null;
+        }
+        dispose();
     }
 
     public void onGameOver() {
+        if (facade != null) {
+            facade.endSession(scoreboard.getCounter());
+            return;
+        }
+
         if (gameOverShown) {
             return;
         }
@@ -255,7 +300,6 @@ public class Game extends JFrame {
         boolean isNewBest = finalScore > previousBest;
         int bestScore = Math.max(previousBest, finalScore);
         StartLeaderboardDialog.writeScore(playerName, finalScore);
-        StartLeaderboardDialog.writeScore(playerName, scoreboard.getCounter());
 
         StartLeaderboardDialog dialog = new StartLeaderboardDialog();
         dialog.setGameOverMode(playerName, finalScore, bestScore, isNewBest);
@@ -263,12 +307,16 @@ public class Game extends JFrame {
         dialog.setVisible(true);
 
         if (dialog.isStarted()) {
-            setPlayerName(dialog.getPlayerName());
-            resetGame();
+            resetGame(dialog.getPlayerName());
         } else {
-            dispose();
+            cleanupAndDispose();
             System.exit(0);
         }
+    }
+
+    public void resetGame(String newPlayerName) {
+        setPlayerName(newPlayerName);
+        resetGame();
     }
 
     private void resetGame() {
@@ -280,6 +328,8 @@ public class Game extends JFrame {
         scoreboard.reset();
         gameTime.reset();
         mainPanel.repaint();
+        toFront();
+        requestFocus();
     }
 
     public void addPipe() {
@@ -288,9 +338,6 @@ public class Game extends JFrame {
 
 
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            Game screen = new Game();
-            screen.setVisible(true);
-        });
+        new GameFacade().startSession();
     }
 }
