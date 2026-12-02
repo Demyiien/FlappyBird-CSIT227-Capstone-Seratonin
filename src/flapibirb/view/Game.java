@@ -21,8 +21,9 @@ public class Game extends JFrame {
     private JPanel mainPanel;
     private JScrollPane mainScrollPane;
 
-    private final Point offset = new Point(0, -5);
-    private int rows = 32;
+    private final Point offset = new Point(0, 0);
+    private final int gameRows = 32;
+    private int tableRows = 32;
     private int cols = 64;
     private final int cellSize;
 
@@ -47,11 +48,17 @@ public class Game extends JFrame {
         this.facade = facade;
         this.selectedBirb = selectedBirb;
         this.playerName = (playerName != null && !playerName.trim().isEmpty()) ? playerName.trim() : "Player";
-        cellSize = Math.min(24, Toolkit.getDefaultToolkit().getScreenSize().width/cols/6*6);
-        offset.x = (double) Toolkit.getDefaultToolkit().getScreenSize().width/cellSize - cols;
+        Rectangle usable = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        cellSize = Math.min(24, usable.width / cols / 6 * 6);
+
+        offset.x = Math.max(0, (double) usable.width / cellSize - cols);
+        offset.y = Math.max(0, (double) usable.height / cellSize - gameRows);
 
         cols += (int) offset.x;
-        cameraPos.x -= offset.x/2;
+        tableRows = gameRows + (int) offset.y;
+
+        cameraPos.x = -offset.x / 2;
+        cameraPos.y = -Math.floor(offset.y / 2);
 
         loadScoreFont();
 
@@ -61,7 +68,7 @@ public class Game extends JFrame {
 
         setTitle("Flappy Birb");
         setContentPane(mainPanel);
-        setMinimumSize(new Dimension(1600, 300));
+        setMinimumSize(new Dimension(64 * cellSize, gameRows * cellSize));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setExtendedState(JFrame.MAXIMIZED_BOTH);
         setLocationRelativeTo(null);
@@ -88,6 +95,11 @@ public class Game extends JFrame {
 
                 int worldCol = column + getCameraX();
                 int worldRow = row + getCameraY();
+
+                if (worldRow >= gameRows) {
+                    // add your ground ImageIcon to layers here
+                    return cell;
+                }
 
                 // layer order: BGPhoto (mainPanel) -> Pipe -> Bird
                 for (GameBackgroundObject object : backgroundObjects) {
@@ -190,7 +202,7 @@ public class Game extends JFrame {
         };
 
         // 32x64 grid with 24px cells (total size is 1536x768)
-        DefaultTableModel model = new DefaultTableModel(rows, cols);
+        DefaultTableModel model = new DefaultTableModel(tableRows, cols);
 
         gameTable = new JTable(model);
         gameTable.setRowHeight(cellSize);
@@ -217,7 +229,7 @@ public class Game extends JFrame {
             mainScrollPane.getViewport().setBackground(new Color(0, 0, 0, 0));
         }
 
-        gameTable.setPreferredScrollableViewportSize(new Dimension(cols * cellSize, rows * cellSize));
+        gameTable.setPreferredScrollableViewportSize(new Dimension(cols * cellSize, tableRows * cellSize));
 
         mainPanel.setFocusable(true);
         mainPanel.add(gameTable, new GridBagConstraints());
@@ -244,7 +256,7 @@ public class Game extends JFrame {
     }
 
     public int getRows() {
-        return rows;
+        return gameRows;
     }
 
     public int getCols() {
@@ -352,15 +364,15 @@ public class Game extends JFrame {
     }
 
     public void addPipe() {
-        pipes.add(new Pipe(cols + 1 + getCameraX(), rows, cellSize));
+        pipes.add(new Pipe(cols + 1 + getCameraX(), gameRows, cellSize));
     }
 
     public void addBuilding() {
-        backgroundObjects.add(new Building(cols + 1 + getCameraX(), rows, cellSize));
+        backgroundObjects.add(new Building(cols + 1 + getCameraX(), gameRows, cellSize));
     }
 
     public void addCloud() {
-        backgroundObjects.add(new Cloud(cols + 1 + getCameraX(), rows, cellSize));
+        backgroundObjects.add(new Cloud(cols + 1 + getCameraX(), gameRows, cellSize));
     }
 
     public static void main(String[] args) {
