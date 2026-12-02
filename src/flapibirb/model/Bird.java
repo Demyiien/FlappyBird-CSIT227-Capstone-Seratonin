@@ -63,11 +63,7 @@ public abstract class Bird implements GObject {
             gRaw.dispose();
 
             // Trim top-left mark and top padding on the 377x376 sprite so rotation pivots around the bird center
-            if (rawW == 377 && rawH == 376) {
-                baseBirdImage = fullBird.getSubimage(1, 71, 376, 282);
-            } else {
-                baseBirdImage = fullBird;
-            }
+            baseBirdImage = fullBird;
         } else {
             baseBirdImage = new BufferedImage(2 * cellSize, 2 * cellSize, BufferedImage.TYPE_INT_ARGB);
         }
@@ -130,12 +126,7 @@ public abstract class Bird implements GObject {
         pos.y += velocity;
 
         double maxRow = totalRows - 2;
-        if (pos.y < 0.0) {
-            pos.y = 0.0;
-            if (velocity < 0.0) {
-                velocity = 0.0;
-            }
-        } else if (pos.y >= maxRow) {
+        if (pos.y >= maxRow) {
             pos.y = maxRow;
             velocity = 0.0;
         }
@@ -151,11 +142,6 @@ public abstract class Bird implements GObject {
     public boolean updateDeathFall(int rows) {
         velocity = Math.min(MAX_FALL_VELOCITY, velocity + gravity);
         pos.y += velocity;
-
-        if (pos.y < 0.0) {
-            pos.y = 0.0;
-            velocity = 0.0;
-        }
 
         if (velocity < FALL_ROTATE_THRESHOLD) {
             setRotationAngle(JUMP_UP_ANGLE);
@@ -189,6 +175,7 @@ public abstract class Bird implements GObject {
         SoundManager.play("die");
         isAlive = false;
         velocity = JUMP_VELOCITY;
+        pos.y = Math.max(pos.y, -2);
         setRotationAngle(JUMP_UP_ANGLE);
     }
 
@@ -207,7 +194,7 @@ public abstract class Bird implements GObject {
     }
 
     public ImageIcon getIconAt(int r, int c) {
-        int birdRow = Math.max(0, (int) Math.round(pos.y));
+        int birdRow = (int) Math.round(pos.y);
         int birdCol = (int) pos.x;
 
         if (r == birdRow && c == birdCol) {
@@ -223,11 +210,11 @@ public abstract class Bird implements GObject {
     }
 
     public int getRow() {
-        return Math.max(0, (int) Math.round(pos.y));
+        return (int) Math.round(pos.y);
     }
 
     public void setRow(int row) {
-        pos.y = Math.max(0, row);
+        pos.y = row;
     }
 
     public int getCol() {
