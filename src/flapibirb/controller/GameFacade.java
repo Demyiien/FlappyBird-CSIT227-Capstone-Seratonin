@@ -15,29 +15,24 @@ public class GameFacade {
     private boolean gameEnded = false;
 
     public void startSession() {
-        // show start menu and wait until player clicks Play or closes it
+        // show start menu and launch game when player clicks Play
         StartLeaderboardDialog dialog = new StartLeaderboardDialog();
-        dialog.setModal(true);
+        dialog.setOnPlayCallback(() -> {
+            playerName = dialog.getPlayerName();
+            selectedBirb = dialog.getSelectedBirb();
+
+            if (playerName.isEmpty() || selectedBirb < 1 || selectedBirb > 5) {
+                JOptionPane.showMessageDialog(null, "Please enter a valid name and pick a bird.");
+                return;
+            }
+
+            gameEnded = false;
+            preloadSounds();
+
+            game = new Game(playerName, selectedBirb, this);
+            game.setVisible(true);
+        });
         dialog.setVisible(true);
-
-        if (!dialog.isStarted()) {
-            System.exit(0);
-            return;
-        }
-
-        playerName = dialog.getPlayerName();
-        selectedBirb = dialog.getSelectedBirb();
-
-        if (playerName.isEmpty() || selectedBirb < 1 || selectedBirb > 5) {
-            JOptionPane.showMessageDialog(null, "Please enter a valid name and pick a bird.");
-            return;
-        }
-
-        gameEnded = false;
-        preloadSounds();
-
-        game = new Game(playerName, selectedBirb, this);
-        game.setVisible(true);
     }
 
     public void endSession(int score) {
@@ -60,20 +55,22 @@ public class GameFacade {
         int bestScore = Math.max(previousBest, score);
         StartLeaderboardDialog.writeScore(playerName, score);
 
-        // open Game Over dialog with medal and Play Again button
+        // open Game Over frame with medal, Play Again, Leaderboard, and New Game buttons
         StartLeaderboardDialog dialog = new StartLeaderboardDialog();
         dialog.setGameOverMode(playerName, score, bestScore, isNewBest);
-        dialog.setModal(true);
-        dialog.setVisible(true);
-
-        if (dialog.isStarted()) {
+        dialog.setOnPlayCallback(() -> {
             playerName = dialog.getPlayerName();
             gameEnded = false;
             game.resetGame(playerName);
-        } else {
-            game.cleanupAndDispose();
-            System.exit(0);
-        }
+        });
+        dialog.setOnNewGameCallback(() -> {
+            if (game != null) {
+                game.cleanupAndDispose();
+                game = null;
+            }
+            startSession();
+        });
+        dialog.setVisible(true);
     }
 
     public void preloadSounds() {

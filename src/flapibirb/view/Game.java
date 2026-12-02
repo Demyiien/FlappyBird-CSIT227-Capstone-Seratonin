@@ -58,7 +58,13 @@ public class Game extends JFrame {
         setTitle("Flappy Birb");
         setContentPane(mainPanel);
         setMinimumSize(new Dimension(1600, 300));
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosing(java.awt.event.WindowEvent e) {
+                StartLeaderboardDialog.showExitConfirmation(Game.this);
+            }
+        });
         setExtendedState(JFrame.MAXIMIZED_BOTH);
         setLocationRelativeTo(null);
 
@@ -303,15 +309,17 @@ public class Game extends JFrame {
 
         StartLeaderboardDialog dialog = new StartLeaderboardDialog();
         dialog.setGameOverMode(playerName, finalScore, bestScore, isNewBest);
-        dialog.setModal(true);
+        dialog.setOnPlayCallback(() -> resetGame(dialog.getPlayerName()));
+        dialog.setOnNewGameCallback(() -> {
+            setVisible(false);
+            StartLeaderboardDialog startFrame = new StartLeaderboardDialog();
+            startFrame.setOnPlayCallback(() -> {
+                resetGame(startFrame.getPlayerName());
+                setVisible(true);
+            });
+            startFrame.setVisible(true);
+        });
         dialog.setVisible(true);
-
-        if (dialog.isStarted()) {
-            resetGame(dialog.getPlayerName());
-        } else {
-            cleanupAndDispose();
-            System.exit(0);
-        }
     }
 
     public void resetGame(String newPlayerName) {
