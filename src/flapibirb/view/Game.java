@@ -1,13 +1,11 @@
 package flapibirb.view;
 
+import flapibirb.controller.GameBackgroundObject;
 import flapibirb.controller.GameFacade;
 import flapibirb.controller.GameTime;
 import flapibirb.controller.SoundManager;
-import flapibirb.model.Bird;
-import flapibirb.model.CoolBird;
-import flapibirb.model.Pipe;
+import flapibirb.model.*;
 import flapibirb.model.Point;
-import flapibirb.model.Scoreboard;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -23,7 +21,7 @@ public class Game extends JFrame {
     private JPanel mainPanel;
     private JScrollPane mainScrollPane;
 
-    private final Point offset = new Point(0, 0);
+    private final Point offset = new Point(0, -5);
     private int rows = 32;
     private int cols = 64;
     private final int cellSize;
@@ -31,6 +29,7 @@ public class Game extends JFrame {
     private Bird bird;
     private String playerName = "Player";
     private final ArrayList<Pipe> pipes = new ArrayList<>();
+    private final ArrayList<GameBackgroundObject> backgroundObjects = new ArrayList<>();
     private final Point cameraPos = new Point(0, 0);
 
     private final Scoreboard scoreboard = new Scoreboard();
@@ -68,8 +67,7 @@ public class Game extends JFrame {
         setLocationRelativeTo(null);
 
         gameTable.setDefaultRenderer(Object.class, new javax.swing.table.DefaultTableCellRenderer() {
-            private ImageIcon pipeLayerIcon;
-            private ImageIcon birdLayerIcon;
+            private ArrayList<ImageIcon> layers;
 
             @Override
             public Component getTableCellRendererComponent(
@@ -78,6 +76,8 @@ public class Game extends JFrame {
 
                 JLabel cell = (JLabel) super.getTableCellRendererComponent(
                         table, value, isSelected, hasFocus, row, column);
+
+                layers = new ArrayList<ImageIcon>();
 
                 // clear cell defaults so previous icons don't repeat on empty cells
                 cell.setOpaque(false);
@@ -90,14 +90,23 @@ public class Game extends JFrame {
                 int worldRow = row + getCameraY();
 
                 // layer order: BGPhoto (mainPanel) -> Pipe -> Bird
-                birdLayerIcon = bird.getIconAt(new Point(worldCol, worldRow));
-                pipeLayerIcon = null;
+                for (GameBackgroundObject object : backgroundObjects) {
+                    ImageIcon icon = object.getIconAt(worldRow, worldCol);
+                    if (icon != null) {
+                        layers.add(icon);
+                        break;
+                    }
+                }
                 for (Pipe pipe : pipes) {
                     ImageIcon pipeIcon = pipe.getIconAt(worldRow, worldCol);
                     if (pipeIcon != null) {
-                        pipeLayerIcon = pipeIcon;
+                        layers.add(pipeIcon);
                         break;
                     }
+                }
+                ImageIcon birdIcon = bird.getIconAt(new Point(worldCol, worldRow));
+                if (birdIcon != null) {
+                    layers.add(birdIcon);
                 }
 
                 return cell;
@@ -106,11 +115,8 @@ public class Game extends JFrame {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
-                if (pipeLayerIcon != null) {
-                    pipeLayerIcon.paintIcon(this, g, 0, 0);
-                }
-                if (birdLayerIcon != null) {
-                    birdLayerIcon.paintIcon(this, g, 0, 0);
+                for (ImageIcon i : layers) {
+                    i.paintIcon(this, g, 0, 0);
                 }
             }
         });
@@ -262,7 +268,10 @@ public class Game extends JFrame {
     }
 
     public void handleObjects() {
-        pipes.removeIf(pipe -> pipe.getCol() - getCameraX() <= -3);
+        pipes.removeIf(pipe -> pipe.getCol() - getCameraX() <= -pipe.getWidth());
+        backgroundObjects.removeIf(
+                object -> object.getCol() - getCameraX() <= -object.getWidth()
+        );
     }
 
     public GameTime getGameTime() {
@@ -346,6 +355,13 @@ public class Game extends JFrame {
         pipes.add(new Pipe(cols + 1 + getCameraX(), rows, cellSize));
     }
 
+    public void addBuilding() {
+        backgroundObjects.add(new Building(cols + 1 + getCameraX(), rows, cellSize));
+    }
+
+    public void addCloud() {
+        backgroundObjects.add(new Cloud(cols + 1 + getCameraX(), rows, cellSize));
+    }
 
     public static void main(String[] args) {
         new GameFacade().startSession();

@@ -119,6 +119,10 @@ public class Pipe implements GObject {
         return pipeX;
     }
 
+    public int getWidth() {
+        return width;
+    }
+
     @Override
     public void die() {
     }
