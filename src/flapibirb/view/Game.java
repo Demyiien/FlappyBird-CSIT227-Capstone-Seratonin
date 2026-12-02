@@ -23,8 +23,9 @@ public class Game extends JFrame {
     private JPanel mainPanel;
     private JScrollPane mainScrollPane;
 
-    private final int rows = 32;
-    private final int cols = 64;
+    private final Point offset = new Point(0, 0);
+    private int rows = 32;
+    private int cols = 64;
     private final int cellSize;
 
     private Bird bird;
@@ -48,6 +49,10 @@ public class Game extends JFrame {
         this.selectedBirb = selectedBirb;
         this.playerName = (playerName != null && !playerName.trim().isEmpty()) ? playerName.trim() : "Player";
         cellSize = Math.min(24, Toolkit.getDefaultToolkit().getScreenSize().width/cols/6*6);
+        offset.x = (double) Toolkit.getDefaultToolkit().getScreenSize().width/cellSize - cols;
+
+        cols += (int) offset.x;
+        cameraPos.x -= offset.x/2;
 
         loadScoreFont();
 
@@ -82,12 +87,13 @@ public class Game extends JFrame {
                 cell.setIcon(null);
 
                 int worldCol = column + getCameraX();
+                int worldRow = row + getCameraY();
 
                 // layer order: BGPhoto (mainPanel) -> Pipe -> Bird
-                birdLayerIcon = bird.getIconAt(new Point(worldCol, row));
+                birdLayerIcon = bird.getIconAt(new Point(worldCol, worldRow));
                 pipeLayerIcon = null;
                 for (Pipe pipe : pipes) {
-                    ImageIcon pipeIcon = pipe.getIconAt(row, worldCol);
+                    ImageIcon pipeIcon = pipe.getIconAt(worldRow, worldCol);
                     if (pipeIcon != null) {
                         pipeLayerIcon = pipeIcon;
                         break;
@@ -243,6 +249,10 @@ public class Game extends JFrame {
         return (int) cameraPos.x;
     }
 
+    public int getCameraY() {
+        return (int) cameraPos.y;
+    }
+
     public void setCameraX(int cameraX) {
         cameraPos.x = cameraX;
     }
@@ -323,7 +333,7 @@ public class Game extends JFrame {
         gameOverShown = false;
         bird = new CoolBird(playerName, new Point(8, 14), cellSize); // new birb
         pipes.clear();
-        cameraPos.x = 0;
+        cameraPos.x = -offset.x/2;
         gameTime.resetGameTime();
         scoreboard.reset();
         gameTime.reset();
