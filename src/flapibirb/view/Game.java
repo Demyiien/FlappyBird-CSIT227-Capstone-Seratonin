@@ -285,12 +285,4 @@ public class Game extends JFrame {
     public void addPipe() {
         pipes.add(new Pipe(cols + 1 + getCameraX(), rows, cellSize));
     }
-
-
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            Game screen = new Game();
-            screen.setVisible(true);
-        });
-    }
 }
