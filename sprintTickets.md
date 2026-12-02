@@ -2,31 +2,30 @@
 
 The development roadmap follows our agreed architectural design:
 1. **Modal Popup System:** A unified popup dialog for Start / Game Over containing player name input + bird selector on the left, and the live leaderboard on the right.
-2. **Modular OOP Architecture:** Clean separation across `model`, `view`, `controller`, `data`, and `exception` packages.
+2. **Modular OOP Architecture:** Clean separation across `model`, `view`, `controller`, and `data` packages.
 3. **Pipe Sprite Slicing & Continuous Scrolling:** Slicing pipe assets (`pipe-tip.png` and `pipe-hose.png`) into cell-sized icons and continuously scrolling pipes leftward.
-4. **Data Persistence:** Flat text file storage (`assets/data/leaderboard.txt`) using streams and custom exceptions.
+4. **Data Persistence:** Flat text file storage (`assets/data/leaderboard.txt`) using file streams.
 
 ### Ticket Summary Board
 
-| Ticket ID | Title | Module / Package | Priority | Status |
-| :--- | :--- | :--- | :--- | :--- |
+| Ticket ID   | Title | Module / Package | Priority | Status |
+|:------------| :--- | :--- | :--- | :--- |
 | **TICK-00** | Grid & Bird Renderer Baseline | `view` | High | ✅ Done (Josh) |
 | **TICK-01** | Modular OOP Architecture Setup | `model`, `controller` | High | ✅ Done (TJ) |
 | **TICK-02** | Bird Physics & Jump Mechanics | `model`, `controller` | High | ✅ Done (Josh) |
 | **TICK-03** | Pipe Generation, Slicing & Leftward Movement | `model`, `view` | High | ✅ Done (Dom) |
-| **TICK-04** | Collision Detection & Game Flow Trigger | `controller` | High | 📝 Ready for Dev (Name) |
-| **TICK-05** | Unified Start / Leaderboard / Bird Select Dialog | `view`, `model` | High | 🚧 In Progress (Liyah) |
-| **TICK-06** | Leaderboard File Handling & Persistence | `data`, `model` | High | 🚧 In Progress (Liyah) |
-| **TICK-07** | Custom Exception Hierarchy & Input Defense | `exception` | High | 📝 Ready for Dev (Name) |
-| **TICK-08** | In-Game Scoreboard & HUD Integration | `view`, `controller` | Medium | 🚧 In Progress (Trin) |
-| **TICK-09** | Sound Effects & Audio Manager (Optional) | `audio` | Low | 🚧 In Progress (Josh) |
+| **TICK-04** | Collision Detection & Game Flow Trigger | `controller` | High | ✅ Done (Dom) |
+| **TICK-05** | Unified Start / Leaderboard / Bird Select Dialog | `view`, `model` | High | ✅ Done (Liyah) |
+| **TICK-06** | Leaderboard File Handling & Persistence | `data`, `model` | High | ✅ Done (Liyah) |
+| **TICK-07** | In-Game Scoreboard & HUD Integration | `view`, `controller` | Medium | ✅ Done (Trin) |
+| **TICK-08** | Sound Effects & Audio Manager (Optional) | `flapibirb.controller` | Low | ✅ Done (Josh) |
 
 ---
 
 ### Detailed Sprint Tickets
 
 #### TICK-01: Modular OOP Architecture Setup
-* **Package Target:** `flapibirb.model`, `flapibirb.view`, `flapibirb.controller`, `flapibirb.data`, `flapibirb.exception`
+* **Package Target:** `flapibirb.model`, `flapibirb.view`, `flapibirb.controller`, `flapibirb.data`
 * **Description:** Refactor current standalone screen into modular classes so each responsibility is clean and testable.
 * **Acceptance Criteria:**
   - [x] Package structure created under `src/`.
@@ -58,9 +57,9 @@ The development roadmap follows our agreed architectural design:
 * **Package Target:** `flapibirb.controller`
 * **Description:** Detect when the 2x2 bird collides with any active pipe segment or floor boundary, then pause the loop and show the Game Over dialog.
 * **Acceptance Criteria:**
-  - [ ] Exact collision check between the bird's 2x2 bounding box and pipe column cells.
-  - [ ] Floor / ceiling collision checks.
-  - [ ] Instantly stops the timer on collision and triggers the unified popup in "Game Over" mode.
+  - [x] Exact collision check between the bird's 2x2 bounding box and pipe column cells.
+  - [x] Floor / ceiling collision checks.
+  - [x] Instantly stops the timer on collision and triggers the unified popup in "Game Over" mode.
 
 #### TICK-05: Unified Start / Leaderboard / Bird Select Dialog
 * **Package Target:** `flapibirb.view`
@@ -72,40 +71,29 @@ The development roadmap follows our agreed architectural design:
     - "Start Game" / "Play Again" button.
   - [x] **Right Side:**
     - Leaderboard table (`JTable`) displaying Top 10 scores (`Rank`, `Name`, `Score`, `Birb`).
-  - [ ] Modal blocks gameplay until player enters a valid name and clicks "Start".
+  - [x] Modal blocks gameplay until player enters a valid name and clicks "Start".
 
 #### TICK-06: Leaderboard File Handling & Persistence
 * **Package Target:** `data.LeaderboardManager`, `flapibirb.model`
 * **Description:** Save and load high scores to a local file (`assets/data/leaderboard.txt`).
 * **Acceptance Criteria:**
-  - [ ] Flat text format: `playerName,score,birdType,date`.
+  - [x] Flat text format: `playerName,score,birdType,date`.
   - [x] Reads file on startup using `BufferedReader` and populates the leaderboard table.
   - [ ] Appends new scores upon Game Over using `BufferedWriter`.
   - [ ] Sorts scores in descending order (`ScoreEntry` implements `Comparable<ScoreEntry>`).
   - [ ] Auto-creates the data directory and file if it does not exist yet.
 
-#### TICK-07: Custom Exception Hierarchy & Input Defense
-* **Package Target:** `exception.*`
-* **Description:** OOP custom exception classes to handle invalid inputs, corrupted data, and missing files gracefully.
-* **Acceptance Criteria:**
-  - [ ] `GameException` (base custom checked/unchecked exception).
-  - [ ] `InvalidPlayerNameException` (thrown if name is empty, too short, or has invalid characters).
-  - [ ] `LeaderboardDataException` (thrown if a line in the data file cannot be parsed).
-  - [ ] `AssetNotFoundException` (thrown if sprites or background images fail to load).
-  - [ ] All file streams enclosed in `try-with-resources`.
-  - [ ] User-friendly error messages presented via `JOptionPane`.
-
-#### TICK-08: In-Game Scoreboard & HUD Integration
+#### TICK-07: In-Game Scoreboard & HUD Integration
 * **Package Target:** `flapibirb.view`
 * **Description:** Display real-time score overlay while playing.
 * **Acceptance Criteria:**
   - [ ] Point scored when a pipe safely clears the bird's horizontal columns.
   - [x] Retro-style score display overlay at top-center.
 
-#### TICK-09: Sound Effects & Audio Manager (Optional)
-* **Package Target:** `audio.SoundManager`
+#### TICK-08: Sound Effects & Audio Manager (Optional)
+* **Package Target:** `flapibirb.controller.SoundManager`
 * **Description:** Background music and sound effects for jumps, score increments, and collisions.
 * **Acceptance Criteria:**
-  - [ ] Jump wing flap sound.
-  - [ ] Point score sound.
-  - [ ] Collision / hit sound.
+  - [x] Jump wing flap sound.
+  - [x] Point score sound.
+  - [x] Collision / hit sound.

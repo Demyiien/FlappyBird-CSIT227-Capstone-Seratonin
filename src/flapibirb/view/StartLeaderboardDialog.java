@@ -1,16 +1,17 @@
 package flapibirb.view;
 
 import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
+import javax.swing.border.*;
+import javax.swing.table.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.FileReader;
-import java.io.IOException;
-import java.net.URL;
+import java.awt.event.*;
+import java.awt.geom.*;
+import java.awt.image.*;
+import java.io.*;
+import java.net.*;
+import java.util.*;
+import java.util.List;
+import java.util.ArrayList;
 
 public class StartLeaderboardDialog extends JDialog implements ActionListener {
 
@@ -29,220 +30,169 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
     private JLabel leaderboardLabel;
     private JTable leaderboardTbl;
 
-    // pnlMain bg fields
+    // palette
+    private static final Color CARD_CREAM = new Color(246, 243, 235);
+    private static final Color CARD_DIVIDER = new Color(224, 208, 172);
+    private static final Color BORDER_NAVY = new Color(36, 52, 92);
+    private static final Color SELECT_GOLD_BG = new Color(255, 238, 175);
+    private static final Color GOLD_BTN = new Color(247, 195, 37);
+    private static final Color TBL_HEADER_BG = new Color(184, 196, 245);
+    private static final Color ROW_EVEN = new Color(239, 236, 228);
+    private static final Color ROW_ODD = new Color(230, 226, 216);
+
+    // leaderboard rank text colors (tuned for high readability on cream rows)
+    private static final Color RANK_GOLD_TEXT = new Color(204, 145, 0);
+    private static final Color RANK_SILVER_TEXT = new Color(112, 120, 132);
+    private static final Color RANK_BRONZE_TEXT = new Color(166, 94, 46);
+
+    // pnlMain bg & banner fields
     private final URL imgUrl = getClass().getResource("/blueBG.jpg");
     private final Image backgroundImage = (imgUrl != null) ? new ImageIcon(imgUrl).getImage() : null;
+    private Font bannerFont;
+    private BufferedImage cachedBannerImg;
+    private BufferedImage cachedBannerBirdImg;
 
     // ButtonGroup so only one can be picked at a time
     private ButtonGroup birbGroup;
+    private boolean started = false;
+    private boolean gameOverMode = false;
+    private String gameOverPlayerName = "";
+
+    // for file handling
+    private static final String leaderboardFile = "leaderboard.txt";
+    private static final int maxEntries = 100;
 
     public StartLeaderboardDialog() {
+        // load FlappyBirdy.ttf for the big top sign and PressStart2P-Regular.ttf for all UI text
+        bannerFont = loadCustomFont("/FlappyBirdy.ttf", 105f);
+        Font titleFont = loadCustomFont("/PressStart2P-Regular.ttf", 18f);
+        Font labelFont = loadCustomFont("/PressStart2P-Regular.ttf", 15f);
+        Font buttonFont = loadCustomFont("/PressStart2P-Regular.ttf", 16f);
+        Font inputFont = loadCustomFont("/PressStart2P-Regular.ttf", 13f);
+        Font tableHeaderFont = loadCustomFont("/PressStart2P-Regular.ttf", 12f);
+        Font tableBodyFont = loadCustomFont("/PressStart2P-Regular.ttf", 11f);
 
-        // adding birb radioButtons to birbGroup ButtonGroup
+        // pre-render the solid white "FlappyBirb" sign and bird sprite synchronously
+        cachedBannerImg = createSolidFlappyBanner("FLAPPYBIRB", bannerFont);
+        cachedBannerBirdImg = loadSyncScaledImage("/flappy-icon.png", 68, 68);
+
+        // initialize birbGroup ButtonGroup
         birbGroup = new ButtonGroup();
         birbGroup.add(birb1rb);
         birbGroup.add(birb2rb);
         birbGroup.add(birb3rb);
         birbGroup.add(birb4rb);
         birbGroup.add(birb5rb);
+
+        // setup birb radio buttons with custom badge icons
+        setupBirbOption(birb1rb, "/flappy-icon.png", "/liyahBird.png");
+        setupBirbOption(birb2rb, "/flappy-icon.png", "/liyahBird.png");
+        setupBirbOption(birb3rb, "/flappy-icon.png", "/liyahBird.png");
+        setupBirbOption(birb4rb, "/flappy-icon.png", "/liyahBird.png");
+        setupBirbOption(birb5rb, "/flappy-icon.png", "/liyahBird.png");
+
+        // default selection so a birb is always chosen
         birb1rb.setSelected(true);
 
-        // changing birb1 icon to photo:
-        try {
-            // load & resize the UNSELECTED image
-            URL url1 = getClass().getResource("/flappy-icon.png");
-            if (url1 == null) {
-                throw new FileNotFoundException("flappy-icon.png not found");
-            }
-            ImageIcon originalbirb1Icon = new ImageIcon(url1);
-            Image scaledImage1 = originalbirb1Icon.getImage().getScaledInstance(32, 32, Image.SCALE_SMOOTH);
-            birb1rb.setIcon(new ImageIcon(scaledImage1));
+        // add top padding so the big [FlappyBirb + Bird] banner sits cleanly above both panels
+        pnlMain.setBorder(new EmptyBorder(125, 30, 25, 30));
 
-            // load & resize the SELECTED image
-            URL selectedUrl1 = getClass().getResource("/liyahBird.png");
-            if (selectedUrl1 == null) {
-                throw new FileNotFoundException("liyahBird.png not found");
-            }
-            ImageIcon originalSelected1 = new ImageIcon(selectedUrl1);
-            Image scaledSelected1 = originalSelected1.getImage().getScaledInstance(32, 32, Image.SCALE_SMOOTH);
-            birb1rb.setSelectedIcon(new ImageIcon(scaledSelected1));
-        } catch (Exception e) {
-            System.err.println("Error loading birb1: " + e.getMessage());
-        }
-        birb1rb.setText("");
-        birb1rb.setOpaque(false);
+        // style startPnl & leaderboardPnl with clean rounded corners
+        styleCreamCardPanel(startPnl, 16);
+        styleCreamCardPanel(leaderboardPnl, 10);
 
-        // changing birb2 icon to photo:
-        try {
-            // load & resize the UNSELECTED image
-            URL url2 = getClass().getResource("/flappy-icon.png");
-            if (url2 == null) {
-                throw new FileNotFoundException("flappy-icon.png not found");
-            }
-            ImageIcon originalbirb2Icon = new ImageIcon(url2);
-            Image scaledImage2 = originalbirb2Icon.getImage().getScaledInstance(32, 32, Image.SCALE_SMOOTH);
-            birb2rb.setIcon(new ImageIcon(scaledImage2));
+        // style labels and text field with PressStart2P
+        nameLabel.setFont(labelFont);
+        nameLabel.setForeground(BORDER_NAVY);
 
-            // load & resize the SELECTED image
-            URL selectedUrl2 = getClass().getResource("/liyahBird.png");
-            if (selectedUrl2 == null) {
-                throw new FileNotFoundException("liyahBird.png not found");
-            }
-            ImageIcon originalSelected2 = new ImageIcon(selectedUrl2);
-            Image scaledSelected2 = originalSelected2.getImage().getScaledInstance(32, 32, Image.SCALE_SMOOTH);
-            birb2rb.setSelectedIcon(new ImageIcon(scaledSelected2));
+        birbChoiceLabel.setFont(labelFont);
+        birbChoiceLabel.setForeground(BORDER_NAVY);
 
-        } catch (Exception e) {
-            System.err.println("Error loading birb2: " + e.getMessage());
-        }
-        birb2rb.setText("");
-        birb2rb.setOpaque(false);
+        leaderboardLabel.setFont(titleFont);
+        leaderboardLabel.setForeground(BORDER_NAVY);
+        leaderboardLabel.setBorder(new EmptyBorder(0, 0, 12, 0));
 
-        // changing birb3 icon to photo:
-        try {
-            // load & resize the UNSELECTED image
-            URL url3 = getClass().getResource("/flappy-icon.png");
-            if (url3 == null) {
-                throw new FileNotFoundException("flappy-icon.png not found");
-            }
-            ImageIcon originalbirb3Icon = new ImageIcon(url3);
-            Image scaledImage3 = originalbirb3Icon.getImage().getScaledInstance(32, 32, Image.SCALE_SMOOTH);
-            birb3rb.setIcon(new ImageIcon(scaledImage3));
+        tfName.setFont(inputFont);
+        tfName.setForeground(BORDER_NAVY);
+        tfName.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER_NAVY, 2, true),
+                new EmptyBorder(10, 12, 10, 12)
+        ));
 
-            // load & resize the SELECTED image
-            URL selectedUrl3 = getClass().getResource("/liyahBird.png");
-            if (selectedUrl3 == null) {
-                throw new FileNotFoundException("liyahBird.png not found");
-            }
-            ImageIcon originalSelected3 = new ImageIcon(selectedUrl3);
-            Image scaledSelected3 = originalSelected3.getImage().getScaledInstance(32, 32, Image.SCALE_SMOOTH);
-            birb3rb.setSelectedIcon(new ImageIcon(scaledSelected3));
+        // style playButton as gold pill button with PressStart2P
+        styleGoldRoundedButton(playButton, buttonFont, new Insets(14, 24, 14, 24));
 
-        } catch (Exception e) {
-            System.err.println("Error loading birb3: " + e.getMessage());
-        }
-        birb3rb.setText("");
-        birb3rb.setOpaque(false);
-
-        // changing birb4 icon to photo:
-        try {
-            // load & resize the UNSELECTED image
-            URL url4 = getClass().getResource("/flappy-icon.png");
-            if (url4 == null) {
-                throw new FileNotFoundException("flappy-icon.png not found");
-            }
-            ImageIcon originalbirb4Icon = new ImageIcon(url4);
-            Image scaledImage4 = originalbirb4Icon.getImage().getScaledInstance(32, 32, Image.SCALE_SMOOTH);
-            birb4rb.setIcon(new ImageIcon(scaledImage4));
-
-            // load & resize the SELECTED image
-            URL selectedUrl4 = getClass().getResource("/liyahBird.png");
-            if (selectedUrl4 == null) {
-                throw new FileNotFoundException("liyahBird.png not found");
-            }
-            ImageIcon originalSelected4 = new ImageIcon(selectedUrl4);
-            Image scaledSelected4 = originalSelected4.getImage().getScaledInstance(32, 32, Image.SCALE_SMOOTH);
-            birb4rb.setSelectedIcon(new ImageIcon(scaledSelected4));
-
-        } catch (Exception e) {
-            System.err.println("Error loading birb4: " + e.getMessage());
-        }
-        birb4rb.setText("");
-        birb4rb.setOpaque(false);
-
-        // changing birb5 icon to photo:
-        try {
-            // load & resize the UNSELECTED image
-            URL url5 = getClass().getResource("/flappy-icon.png");
-            if (url5 == null) {
-                throw new FileNotFoundException("flappy-icon.png not found");
-            }
-            ImageIcon originalbirb5Icon = new ImageIcon(url5);
-            Image scaledImage5 = originalbirb5Icon.getImage().getScaledInstance(32, 32, Image.SCALE_SMOOTH);
-            birb5rb.setIcon(new ImageIcon(scaledImage5));
-
-            // load & resize the SELECTED image
-            URL selectedUrl5 = getClass().getResource("/liyahBird.png");
-            if (selectedUrl5 == null) {
-                throw new FileNotFoundException("liyahBird.png not found");
-            }
-            ImageIcon originalSelected5 = new ImageIcon(selectedUrl5);
-            Image scaledSelected5 = originalSelected5.getImage().getScaledInstance(32, 32, Image.SCALE_SMOOTH);
-            birb5rb.setSelectedIcon(new ImageIcon(scaledSelected5));
-
-        } catch (Exception e) {
-            System.err.println("Error loading birb5: " + e.getMessage());
-        }
-        birb5rb.setText("");
-        birb5rb.setOpaque(false);
-
-
-        // round borders for startPnl
-        startPnl.setOpaque(false);
-        startPnl.setBorder(new javax.swing.border.AbstractBorder() {
+        // leaderboard table setup (Rank, Name, Score — all centered)
+        DefaultTableModel model = new DefaultTableModel(new String[]{"Rank", "Name", "Score"}, 0) {
             @Override
-            public void paintBorder(Component c, Graphics g, int x, int y, int w, int h) {
-                // temporary Graphics2D copy so our settings (color/stroke) don't bleed into other UI elements
-                Graphics2D g2 = (Graphics2D) g.create();
-                // enable Anti-Aliasing to smooth out pixelated edges on the rounded corners
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-                // fill rounded bg
-                g2.setColor(new Color(56,113,225));
-                g2.fillRoundRect(0, 0, w - 1, h - 1, 20, 20);
-
-                // draw border
-                g2.setStroke(new BasicStroke(2));
-                g2.drawRoundRect(1, 1, w - 2, h - 2, 20, 20);
-
-                // release system graphics resources immediately after drawing
-                g2.dispose();
-
+            public boolean isCellEditable(int row, int column) {
+                return false;
             }
+        };
+        leaderboardTbl.setModel(model);
 
+        loadTop10();
+
+        leaderboardTbl.setFont(tableBodyFont);
+        leaderboardTbl.setShowGrid(false);
+        leaderboardTbl.setIntercellSpacing(new Dimension(0, 0));
+        leaderboardTbl.setForeground(BORDER_NAVY);
+        leaderboardTbl.setBackground(ROW_ODD);
+        leaderboardTbl.setFillsViewportHeight(true);
+
+        JTableHeader header = leaderboardTbl.getTableHeader();
+        header.setBackground(TBL_HEADER_BG);
+        header.setForeground(BORDER_NAVY);
+        header.setFont(tableHeaderFont);
+        header.setPreferredSize(new Dimension(0, 38));
+        header.setReorderingAllowed(false);
+
+        DefaultTableCellRenderer cellRenderer = new DefaultTableCellRenderer() {
             @Override
-            public Insets getBorderInsets(Component c) {
-                 return new Insets(10, 10, 10, 10);
+            public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
+                                                           boolean hasFocus, int row, int column) {
+                JLabel lbl = (JLabel) super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+                lbl.setFont(tableBodyFont);
 
+                Object rankVal = table.getValueAt(row, 0);
+                if (rankVal instanceof Integer) {
+                    int rank = (Integer) rankVal;
+                    if (rank == 1) {
+                        lbl.setForeground(RANK_GOLD_TEXT);
+                    } else if (rank == 2) {
+                        lbl.setForeground(RANK_SILVER_TEXT);
+                    } else if (rank == 3) {
+                        lbl.setForeground(RANK_BRONZE_TEXT);
+                    } else {
+                        lbl.setForeground(BORDER_NAVY);
+                    }
+                } else {
+                    lbl.setForeground(BORDER_NAVY);
+                }
+
+                lbl.setBackground(row % 2 == 0 ? ROW_EVEN : ROW_ODD);
+                lbl.setHorizontalAlignment(SwingConstants.CENTER);
+                return lbl;
+            }
+        };
+
+        for (int i = 0; i < leaderboardTbl.getColumnCount(); i++) {
+            leaderboardTbl.getColumnModel().getColumn(i).setCellRenderer(cellRenderer);
+        }
+
+        // stretch the 10 rows dynamically to fill 100% of the scroll pane height
+        SwingUtilities.invokeLater(() -> {
+            Container parent = leaderboardTbl.getParent();
+            if (parent instanceof JViewport) {
+                fitRowsToViewport((JViewport) parent);
+                parent.addComponentListener(new ComponentAdapter() {
+                    @Override
+                    public void componentResized(ComponentEvent e) {
+                        fitRowsToViewport((JViewport) parent);
+                    }
+                });
             }
         });
-
-
-        // round borders for leaderboard
-        leaderboardPnl.setOpaque(false);
-        leaderboardPnl.setBorder(new javax.swing.border.AbstractBorder() {
-            @Override
-            public void paintBorder(Component c, Graphics g, int x, int y, int w, int h) {
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-                g2.setColor(new Color(56,113,225));
-                g2.fillRoundRect(0, 0, w - 1, h - 1, 20, 20);
-
-                g2.setStroke(new BasicStroke(2));
-                g2.drawRoundRect(1, 1, w - 2, h - 2, 20, 20);
-
-                g2.dispose();
-            }
-
-            @Override
-            public Insets getBorderInsets(Component c) {
-                return new Insets(10, 10, 10, 10);
-            }
-
-        });
-
-        // edit playButton label
-        playButton.setFont(new Font("JetBrains Mono ExtraLight", Font.BOLD, 18));
-
-        // leaderboard table stuff
-        DefaultTableModel birbTablemodel = (DefaultTableModel) leaderboardTbl.getModel();
-        birbTablemodel.addColumn("Rank");
-        birbTablemodel.addColumn("Name");
-        birbTablemodel.addColumn("Score");
-        birbTablemodel.addColumn("Birb");
-
-        loadLeaderboard(birbTablemodel);
 
         tfName.setName("tfName");
         birb1rb.setName("birb1rb");
@@ -257,69 +207,235 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
         leaderboardTbl.setName("leaderboardTbl");
 
         playButton.addActionListener(this);
+
+        // Configure dialog directly inside the constructor so callers (e.g., Game) get a ready modal dialog
+        setContentPane(pnlMain);
+        setTitle("Flappy Birb");
+        setModal(true);
+        setDefaultCloseOperation(DISPOSE_ON_CLOSE);
+        pack();
+        setLocationRelativeTo(null);
     }
 
     public String getPlayerName() {
-        String playerName = tfName.getText().trim();
-        return playerName;
-    }
-
-    public String getSelectedBirb() {
-        if (birb2rb.isSelected()) return "Birb 2";
-        if (birb3rb.isSelected()) return "Birb 3";
-        if (birb4rb.isSelected()) return "Birb 4";
-        if (birb5rb.isSelected()) return "Birb 5";
-        return "Birb 1";
-
-    }
-
-
-    private void loadLeaderboard(DefaultTableModel model) {
-        File file = new File("leaderboard.txt");
-        if (!file.exists()) {
-            return;
+        if (gameOverMode) {
+            return gameOverPlayerName;
         }
+        return tfName.getText().trim();
+    }
 
-        try (BufferedReader br = new BufferedReader(new FileReader(file))) {
-            String line;
-            int rank = 1;
+    public void setPlayButtonText(String text) {
+        playButton.setText(text);
+    }
 
-            while ((line = br.readLine()) != null && rank <= 10) {
-                String[] parts = line.split(",");
-                if (parts.length == 3) {
-                    model.addRow(new Object[] {
-                            rank++,
-                            parts[0].trim(),
-                            Integer.parseInt(parts[1].trim()),
-                            parts[2].trim()
-                   });
+    public static int getBestScore() {
+        int best = 0;
+        for (String[] entry : readAllFromFile()) {
+            try {
+                best = Math.max(best, Integer.parseInt(entry[1]));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return best;
+    }
+
+    // reads leaderboard.txt and returns the highest recorded score for the given player (or 0 if none).
+    public static int getBestScore(String playerName) {
+        if (playerName == null || playerName.trim().isEmpty()) {
+            return getBestScore();
+        }
+        String cleanName = playerName.trim().replace(",", " ").replace(":", " ");
+        int best = 0;
+        for (String[] entry : readAllFromFile()) {
+            if (entry[0].equalsIgnoreCase(cleanName)) {
+                try {
+                    best = Math.max(best, Integer.parseInt(entry[1]));
+                } catch (NumberFormatException ignored) {
                 }
             }
-
-        } catch (IOException | NumberFormatException e) {
-            System.err.print("Error loading leaderboard: " + e.getMessage());
         }
+        return best;
     }
 
-    public void actionPerformed(ActionEvent e) {
-        Object source = e.getSource();
+    // switches the dialog to a clean Game Over layout with uniform 88x88 medals and aligned top/bottom edges
+    public void setGameOverMode(String playerName, int score, int bestScore, boolean isNewBest) {
+        this.gameOverMode = true;
+        this.gameOverPlayerName = (playerName != null && !playerName.trim().isEmpty()) ? playerName.trim() : "Player";
+        this.cachedBannerImg = createSolidFlappyBanner("Game Over", bannerFont);
 
-        if (source == playButton) {
+        Font sectionFont = loadCustomFont("/PressStart2P-Regular.ttf", 14f);
+        Font playerNameFont = loadCustomFont("/PressStart2P-Regular.ttf", 14f);
+        Font numberFont = loadCustomFont("/NumberFont.ttf", 40f);
+        Font newBadgeFont = loadCustomFont("/PressStart2P-Regular.ttf", 9f);
+        Font buttonFont = loadCustomFont("/PressStart2P-Regular.ttf", 15f);
+        Color sectionAccent = new Color(220, 118, 66);
 
-            if (getPlayerName().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Please enter your name!", "Missing Name", JOptionPane.WARNING_MESSAGE);
-                tfName.requestFocus();
-                return;
+        startPnl.removeAll();
+        startPnl.setPreferredSize(new Dimension(500, 270));
+        startPnl.setLayout(new GridBagLayout());
+
+        GridBagConstraints cardGbc = new GridBagConstraints();
+        cardGbc.gridy = 0;
+        cardGbc.fill = GridBagConstraints.BOTH;
+        cardGbc.weighty = 1.0;
+
+        // Left column: MEDAL header + medal sprite + player name below
+        JPanel medalCol = new JPanel(new GridBagLayout());
+        medalCol.setOpaque(false);
+        medalCol.setPreferredSize(new Dimension(210, 200));
+        GridBagConstraints mGbc = new GridBagConstraints();
+        mGbc.gridx = 0;
+        mGbc.anchor = GridBagConstraints.CENTER;
+
+        JLabel medalTitleLbl = new JLabel("MEDAL", SwingConstants.CENTER);
+        medalTitleLbl.setFont(sectionFont);
+        medalTitleLbl.setForeground(sectionAccent);
+        mGbc.gridy = 0;
+        mGbc.insets = new Insets(2, 0, 10, 0);
+        medalCol.add(medalTitleLbl, mGbc);
+
+        int rank = getRank(this.gameOverPlayerName, score);
+        String medalPath;
+        int medalW = 88;
+        int medalH = 88;
+
+        if (rank == 1) medalPath = "/goldMedal.png";
+        else if (rank == 2) medalPath = "/silverMedal.png";
+        else if (rank == 3) medalPath = "/bronzeMedal.png";
+        else medalPath = "/noMedal.png";
+
+        ImageIcon medalIcon = new ImageIcon(loadSyncScaledImage(medalPath, medalW, medalH));
+        JLabel medalLabel = new JLabel(medalIcon);
+        medalLabel.setPreferredSize(new Dimension(medalW, medalH));
+
+        mGbc.gridy = 1;
+        mGbc.insets = new Insets(0, 0, 12, 0);
+        medalCol.add(medalLabel, mGbc);
+
+        JLabel playerNameLbl = new JLabel(this.gameOverPlayerName, SwingConstants.CENTER);
+        playerNameLbl.setFont(playerNameFont);
+        playerNameLbl.setForeground(BORDER_NAVY);
+        mGbc.gridy = 2;
+        mGbc.insets = new Insets(0, 0, 2, 0);
+        medalCol.add(playerNameLbl, mGbc);
+
+        cardGbc.gridx = 0;
+        cardGbc.weightx = 1.0;
+        cardGbc.insets = new Insets(4, 10, 4, 10);
+        startPnl.add(medalCol, cardGbc);
+
+        // center vertical divider
+        JPanel divider = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                g.setColor(CARD_DIVIDER);
+                g.fillRect(0, 10, 2, Math.max(0, getHeight() - 20));
             }
-            dispose();
+        };
+        divider.setOpaque(false);
+        divider.setPreferredSize(new Dimension(2, 180));
+        cardGbc.gridx = 1;
+        cardGbc.weightx = 0.0;
+        cardGbc.fill = GridBagConstraints.VERTICAL;
+        cardGbc.insets = new Insets(4, 0, 4, 0);
+        startPnl.add(divider, cardGbc);
+
+        // Right column: centered SCORE and BEST aligned with MEDAL and player name
+        JPanel scoreCol = new JPanel(new GridBagLayout());
+        scoreCol.setOpaque(false);
+        scoreCol.setPreferredSize(new Dimension(210, 200));
+        GridBagConstraints sGbc = new GridBagConstraints();
+        sGbc.gridx = 0;
+        sGbc.anchor = GridBagConstraints.CENTER;
+
+        JLabel scoreTitleLbl = new JLabel("SCORE", SwingConstants.CENTER);
+        scoreTitleLbl.setFont(sectionFont);
+        scoreTitleLbl.setForeground(sectionAccent);
+        sGbc.gridy = 0;
+        sGbc.insets = new Insets(2, 0, 12, 0);
+        scoreCol.add(scoreTitleLbl, sGbc);
+
+        JLabel scoreValueLbl = new JLabel(String.valueOf(score), SwingConstants.CENTER);
+        scoreValueLbl.setFont(numberFont);
+        scoreValueLbl.setForeground(BORDER_NAVY);
+        sGbc.gridy = 1;
+        sGbc.insets = new Insets(0, 0, 20, 0);
+        scoreCol.add(scoreValueLbl, sGbc);
+
+        JPanel bestHeaderPnl = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 0));
+        bestHeaderPnl.setOpaque(false);
+        if (isNewBest) {
+            JLabel newBadge = new JLabel("NEW");
+            newBadge.setFont(newBadgeFont);
+            newBadge.setForeground(Color.WHITE);
+            newBadge.setOpaque(true);
+            newBadge.setBackground(new Color(224, 58, 46));
+            newBadge.setBorder(new EmptyBorder(3, 5, 3, 5));
+            bestHeaderPnl.add(newBadge);
         }
+        JLabel bestTitleLbl = new JLabel("BEST");
+        bestTitleLbl.setFont(sectionFont);
+        bestTitleLbl.setForeground(sectionAccent);
+        bestHeaderPnl.add(bestTitleLbl);
 
+        sGbc.gridy = 2;
+        sGbc.insets = new Insets(0, 0, 12, 0);
+        scoreCol.add(bestHeaderPnl, sGbc);
 
+        JLabel bestValueLbl = new JLabel(String.valueOf(bestScore), SwingConstants.CENTER);
+        bestValueLbl.setFont(numberFont);
+        bestValueLbl.setForeground(BORDER_NAVY);
+        sGbc.gridy = 3;
+        sGbc.insets = new Insets(0, 0, 2, 0);
+        scoreCol.add(bestValueLbl, sGbc);
+
+        cardGbc.gridx = 2;
+        cardGbc.weightx = 1.0;
+        cardGbc.fill = GridBagConstraints.BOTH;
+        cardGbc.insets = new Insets(4, 10, 4, 10);
+        startPnl.add(scoreCol, cardGbc);
+
+        // two matching rounded gold buttons below the card: "Play Again" and "Leaderboard"
+        playButton.setText("Play Again");
+        styleGoldRoundedButton(playButton, buttonFont, new Insets(14, 22, 14, 22));
+
+        JButton leaderboardBtn = new JButton("Leaderboard");
+        styleGoldRoundedButton(leaderboardBtn, buttonFont, new Insets(14, 20, 14, 20));
+        leaderboardBtn.addActionListener(e -> showLeaderboardPopup(buttonFont));
+
+        JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 18, 0));
+        btnRow.setOpaque(false);
+        btnRow.add(playButton);
+        btnRow.add(leaderboardBtn);
+
+        pnlMain.removeAll();
+        pnlMain.setLayout(new GridBagLayout());
+        pnlMain.setBorder(new EmptyBorder(130, 50, 35, 50));
+
+        GridBagConstraints mainGbc = new GridBagConstraints();
+        mainGbc.gridx = 0;
+        mainGbc.anchor = GridBagConstraints.CENTER;
+
+        mainGbc.gridy = 0;
+        mainGbc.insets = new Insets(0, 0, 22, 0);
+        pnlMain.add(startPnl, mainGbc);
+
+        mainGbc.gridy = 1;
+        mainGbc.insets = new Insets(0, 0, 0, 0);
+        pnlMain.add(btnRow, mainGbc);
+
+        pnlMain.revalidate();
+        pnlMain.repaint();
+        pack();
+        setLocationRelativeTo(null);
     }
 
-    private void createUIComponents() {
+    private void showLeaderboardPopup(Font buttonFont) {
+        loadTop10();
 
-        pnlMain = new JPanel() {
+        JDialog lbDialog = new JDialog(this, "Leaderboard", true);
+        JPanel wrapper = new JPanel(new BorderLayout(0, 16)) {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
@@ -328,14 +444,494 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
                 }
             }
         };
+        wrapper.setBorder(new EmptyBorder(24, 28, 24, 28));
+
+        leaderboardPnl.setPreferredSize(new Dimension(500, 420));
+        wrapper.add(leaderboardPnl, BorderLayout.CENTER);
+
+        JButton backBtn = new JButton("Back");
+        styleGoldRoundedButton(backBtn, buttonFont, new Insets(12, 28, 12, 28));
+        backBtn.addActionListener(e -> lbDialog.dispose());
+
+        JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
+        btnPanel.setOpaque(false);
+        btnPanel.add(backBtn);
+        wrapper.add(btnPanel, BorderLayout.SOUTH);
+
+        lbDialog.setContentPane(wrapper);
+        lbDialog.pack();
+        lbDialog.setLocationRelativeTo(this);
+        lbDialog.setVisible(true);
     }
 
-    public static void main(String[] args) {
-        StartLeaderboardDialog app = new StartLeaderboardDialog();
-        app.setContentPane(app.pnlMain);
-        app.setTitle("Flappy Birb");
-        app.pack();
-        app.setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
-        app.setVisible(true);
+    public int getSelectedBirb() {
+        if (birb1rb.isSelected()) return 1;
+        if (birb2rb.isSelected()) return 2;
+        if (birb3rb.isSelected()) return 3;
+        if (birb4rb.isSelected()) return 4;
+        if (birb5rb.isSelected()) return 5;
+        return 1;
+    }
+
+    public boolean isStarted() {
+        return started;
+    }
+
+    // determines the player rank on the leaderboard (1=gold, 2=silver, 3=bronze, else gray)
+    private int getRank(String playerName, int score) {
+        List<String[]> all = readAllFromFile();
+        for (int i = 0; i < all.size(); i++) {
+            if (all.get(i)[0].equalsIgnoreCase(playerName.trim())) {
+                try {
+                    if (Integer.parseInt(all.get(i)[1]) == score) {
+                        return i + 1;
+                    }
+                } catch (NumberFormatException ignored) {}
+            }
+        }
+        return 0;
+    }
+
+    public static void writeScore(String playerName, int score) {
+        String cleanName = playerName.trim().replace(",", " ").replace(":", " ");
+        List<String[]> entries = readAllFromFile();
+
+        boolean updated = false;
+        for (String[] entry : entries) {
+            if (entry[0].equalsIgnoreCase(cleanName)) {
+                int existingScore = Integer.parseInt(entry[1]);
+                if (score > existingScore) {
+                    entry[1] = String.valueOf(score);
+                }
+                updated = true;
+                break;
+            }
+        }
+
+        if (!updated) {
+            entries.add(new String[]{cleanName, String.valueOf(score)});
+        }
+
+        // sorts scores descending
+        entries.sort((a, b) -> Integer.compare(Integer.parseInt(b[1]), Integer.parseInt(a[1])));
+
+        // limit at 100 entries
+        if (entries.size() > maxEntries) {
+            entries = new ArrayList<>(entries.subList(0, maxEntries));
+        }
+
+        try (BufferedWriter bw = new BufferedWriter(new FileWriter(leaderboardFile))) {
+            bw.write("Leaderboard");
+            bw.newLine();
+            bw.newLine();
+            for (String[] entry : entries) {
+                bw.write(entry[0] + ": " + entry[1]);
+                bw.newLine();
+            }
+        } catch (IOException e) {
+            System.err.println("Error writing leaderboard: " + e.getMessage());
+        }
+    }
+
+    // file reading with column-count and NumberFormatException guards
+    private static List<String[]> readAllFromFile() {
+        List<String[]> entries = new ArrayList<>();
+        File file = new File(leaderboardFile);
+        if (!file.exists()) {
+            return entries;
+        }
+
+        try (BufferedReader br = new BufferedReader(new FileReader(leaderboardFile))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                line = line.trim();
+                if (line.isEmpty()) continue;
+
+                // supports both comma-separated (2, 3, or 4 columns) and legacy "Name: Score" lines
+                String[] parts = line.contains(",") ? line.split(",") : line.split(":");
+                if (parts.length < 2) continue;
+
+                String name = parts[0].trim();
+                String scoreStr = parts[1].trim();
+                if (name.isEmpty()) continue;
+
+                try {
+                    int parsedScore = Integer.parseInt(scoreStr);
+                    entries.add(new String[]{name, String.valueOf(parsedScore)});
+                } catch (NumberFormatException ignored) {
+                    // skip header lines or malformed rows safely
+                }
+            }
+        } catch (IOException e) {
+            System.err.println("Error reading leaderboard: " + e.getMessage());
+        }
+
+        return entries;
+    }
+
+    // reads top 10
+    private void loadTop10() {
+        File file = new File(leaderboardFile);
+        if (!file.exists()) {
+            writeScore("Alliyah", 20);
+        }
+        DefaultTableModel model = (DefaultTableModel) leaderboardTbl.getModel();
+        model.setRowCount(0);
+
+        List<String[]> all = readAllFromFile();
+        for (int i = 0; i < 10; i++) {
+            if (i < all.size()) {
+                try {
+                    int score = Integer.parseInt(all.get(i)[1]);
+                    model.addRow(new Object[]{i + 1, all.get(i)[0], score});
+                } catch (NumberFormatException e) {
+                    model.addRow(new Object[]{"", "", ""});
+                }
+            } else {
+                model.addRow(new Object[]{"", "", ""});
+            }
+        }
+
+        Container parent = leaderboardTbl.getParent();
+        if (parent instanceof JViewport) {
+            fitRowsToViewport((JViewport) parent);
+        }
+    }
+
+    private void setupBirbOption(JRadioButton rb, String defaultPath, String selectedPath) {
+        BufferedImage defaultSprite = loadSyncScaledImage(defaultPath, 40, 40);
+        BufferedImage selectedSprite = loadSyncScaledImage(selectedPath, 40, 40);
+
+        rb.setText("");
+        rb.setOpaque(false);
+        rb.setContentAreaFilled(false);
+        rb.setFocusPainted(false);
+        rb.setBorder(new EmptyBorder(2, 2, 2, 2));
+        rb.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+
+        rb.setIcon(createBirbBadgeIcon(defaultSprite, false));
+        rb.setSelectedIcon(createBirbBadgeIcon(selectedSprite != null ? selectedSprite : defaultSprite, true));
+    }
+
+    private Icon createBirbBadgeIcon(BufferedImage sprite, boolean selected) {
+        int w = 52;
+        int h = 60;
+        return new Icon() {
+            @Override
+            public void paintIcon(Component c, Graphics g, int x, int y) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+                int badgeY = y + 10;
+                int badgeH = 48;
+
+                if (selected) {
+                    g2.setColor(SELECT_GOLD_BG);
+                    g2.fillRoundRect(x + 1, badgeY, w - 2, badgeH, 14, 14);
+
+                    g2.setColor(BORDER_NAVY);
+                    g2.setStroke(new BasicStroke(2f));
+                    g2.drawRoundRect(x + 1, badgeY, w - 2, badgeH, 14, 14);
+
+                    int midX = x + w / 2;
+                    Polygon arrow = new Polygon(
+                            new int[]{midX - 5, midX + 5, midX},
+                            new int[]{y + 1, y + 1, y + 7},
+                            3
+                    );
+                    g2.setColor(GOLD_BTN);
+                    g2.fillPolygon(arrow);
+                    g2.setColor(BORDER_NAVY);
+                    g2.setStroke(new BasicStroke(1.5f));
+                    g2.drawPolygon(arrow);
+                } else if (c instanceof AbstractButton && ((AbstractButton) c).getModel().isRollover()) {
+                    g2.setColor(new Color(36, 52, 92, 80));
+                    g2.setStroke(new BasicStroke(1.5f));
+                    g2.drawRoundRect(x + 1, badgeY, w - 2, badgeH, 14, 14);
+                }
+
+                if (sprite != null) {
+                    int spriteX = x + (w - sprite.getWidth()) / 2;
+                    int spriteY = badgeY + (badgeH - sprite.getHeight()) / 2;
+                    g2.drawImage(sprite, spriteX, spriteY, null);
+                }
+
+                g2.dispose();
+            }
+
+            @Override
+            public int getIconWidth() {
+                return w;
+            }
+
+            @Override
+            public int getIconHeight() {
+                return h;
+            }
+        };
+    }
+
+    private void fitRowsToViewport(JViewport viewport) {
+        int rows = leaderboardTbl.getRowCount();
+        int availableHeight = viewport.getHeight();
+        if (rows > 0 && availableHeight > 0) {
+            int baseHeight = Math.max(28, availableHeight / rows);
+            int remainder = availableHeight - (baseHeight * rows);
+            leaderboardTbl.setRowHeight(baseHeight);
+            if (remainder > 0) {
+                leaderboardTbl.setRowHeight(rows - 1, baseHeight + remainder);
+            }
+        }
+    }
+
+    private Font loadCustomFont(String path, float size) {
+        try (InputStream is = getClass().getResourceAsStream(path)) {
+            if (is == null) {
+                throw new FileNotFoundException(path + " not found");
+            }
+            Font baseFont = Font.createFont(Font.TRUETYPE_FONT, is);
+            GraphicsEnvironment.getLocalGraphicsEnvironment().registerFont(baseFont);
+            return baseFont.deriveFont(size);
+        } catch (Exception e) {
+            System.err.println("Error loading font " + path + ": " + e.getMessage());
+            return new Font("Monospaced", Font.BOLD, (int) size);
+        }
+    }
+
+    private BufferedImage loadSyncScaledImage(String path, int w, int h) {
+        try {
+            URL url = getClass().getResource(path);
+            if (url == null) {
+                throw new FileNotFoundException(path + " not found");
+            }
+
+            Image img = new ImageIcon(url).getImage();
+            if (img == null || img.getWidth(null) <= 0) {
+                throw new IllegalArgumentException("Failed to decode image: " + path);
+            }
+
+            BufferedImage scaled = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g2 = scaled.createGraphics();
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+            g2.drawImage(img, 0, 0, w, h, null);
+            g2.dispose();
+            return scaled;
+        } catch (Exception e) {
+            System.err.println("Error loading image " + path + ": " + e.getMessage());
+            return null;
+        }
+    }
+
+    private void styleGoldRoundedButton(JButton btn, Font font, Insets padding) {
+        btn.setFont(font);
+        btn.setBackground(GOLD_BTN);
+        btn.setForeground(BORDER_NAVY);
+        btn.setFocusPainted(false);
+        btn.setContentAreaFilled(false);
+        btn.setOpaque(false);
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn.setBorder(new EmptyBorder(padding));
+
+        btn.setUI(new javax.swing.plaf.basic.BasicButtonUI() {
+            @Override
+            public void paint(Graphics g, JComponent c) {
+                AbstractButton b = (AbstractButton) c;
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+                int w = c.getWidth();
+                int h = c.getHeight();
+                int arc = 18;
+                int yOffset = b.getModel().isPressed() ? 2 : 0;
+
+                // subtle bottom shadow
+                g2.setColor(new Color(36, 52, 92, 70));
+                g2.fillRoundRect(1, 3, w - 2, h - 3, arc, arc);
+
+                // button fill (slightly brighter on hover)
+                Color fill = b.getModel().isRollover() ? new Color(252, 206, 62) : GOLD_BTN;
+                g2.setColor(fill);
+                g2.fillRoundRect(1, 1 + yOffset, w - 3, h - 4, arc, arc);
+
+                // navy rounded outline
+                g2.setColor(BORDER_NAVY);
+                g2.setStroke(new BasicStroke(2.2f));
+                g2.drawRoundRect(1, 1 + yOffset, w - 3, h - 4, arc, arc);
+
+                g2.dispose();
+                super.paint(g, c);
+            }
+        });
+    }
+
+    private void styleCreamCardPanel(JPanel panel, int topInset) {
+        panel.setOpaque(true);
+        panel.setBackground(CARD_CREAM);
+        panel.setBorder(new AbstractBorder() {
+            @Override
+            public void paintBorder(Component c, Graphics g, int x, int y, int w, int h) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+                int arc = 26;
+                Area outerCorners = new Area(new Rectangle2D.Float(0, 0, w, h));
+                outerCorners.subtract(new Area(new RoundRectangle2D.Float(1, 1, w - 2, h - 2, arc, arc)));
+
+                if (backgroundImage != null && pnlMain != null && pnlMain.getWidth() > 0 && pnlMain.getHeight() > 0) {
+                    Point offset = SwingUtilities.convertPoint(c, 0, 0, pnlMain);
+                    g2.setClip(outerCorners);
+                    g2.drawImage(backgroundImage, -offset.x, -offset.y, pnlMain.getWidth(), pnlMain.getHeight(), null);
+                    g2.setClip(null);
+                }
+
+                g2.setColor(BORDER_NAVY);
+                g2.setStroke(new BasicStroke(2.5f));
+                g2.drawRoundRect(1, 1, w - 3, h - 3, arc, arc);
+                g2.dispose();
+            }
+
+            @Override
+            public Insets getBorderInsets(Component c) {
+                return new Insets(topInset, 16, 16, 16);
+            }
+        });
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        Object source = e.getSource();
+
+        if (source == playButton) {
+            String playerName = getPlayerName();
+
+            if (playerName.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Please enter your name!", "Missing Name", JOptionPane.WARNING_MESSAGE);
+                tfName.requestFocus();
+                return;
+            }
+
+            started = true;
+            loadTop10();
+            dispose();
+        }
+    }
+
+    private void createUIComponents() {
+        pnlMain = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                if (backgroundImage != null) {
+                    g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
+                }
+
+                if (cachedBannerImg == null) {
+                    Font font = (bannerFont != null) ? bannerFont : new Font("Monospaced", Font.BOLD, 105);
+                    cachedBannerImg = createSolidFlappyBanner("FlappyBirb", font);
+                }
+
+                if (cachedBannerBirdImg == null) {
+                    cachedBannerBirdImg = loadSyncScaledImage("/flappy-icon.png", 68, 68);
+                }
+
+                int gap = 16;
+                boolean showBirdIcon = !gameOverMode && cachedBannerBirdImg != null;
+                int birdW = showBirdIcon ? cachedBannerBirdImg.getWidth() : 0;
+                int birdH = showBirdIcon ? cachedBannerBirdImg.getHeight() : 0;
+                int totalWidth = cachedBannerImg.getWidth() + (birdW > 0 ? gap + birdW : 0);
+
+                int startX = (getWidth() - totalWidth) / 2;
+                int bannerY = 12;
+
+                // draw the banner, and the bird icon on the start screen only
+                g.drawImage(cachedBannerImg, startX, bannerY, null);
+                if (showBirdIcon) {
+                    int birdY = bannerY + (cachedBannerImg.getHeight() - birdH) / 2 - 2;
+                    g.drawImage(cachedBannerBirdImg, startX + cachedBannerImg.getWidth() + gap, birdY, null);
+                }
+            }
+        };
+    }
+
+    private BufferedImage createSolidFlappyBanner(String text, Font font) {
+        BufferedImage dummy = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D gDummy = dummy.createGraphics();
+        gDummy.setFont(font);
+        FontMetrics fm = gDummy.getFontMetrics();
+        int pad = 20;
+        int w = fm.stringWidth(text) + pad * 2;
+        int h = fm.getHeight() + pad * 2;
+        int baselineY = pad + fm.getAscent();
+        gDummy.dispose();
+
+        // draw the raw font outlines
+        BufferedImage outlineImg = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D gOut = outlineImg.createGraphics();
+        gOut.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_OFF);
+        gOut.setFont(font);
+        gOut.setColor(new Color(55, 48, 56));
+        gOut.drawString(text, pad, baselineY);
+        gOut.dispose();
+
+        // flood-fill from (0,0) to mark all exterior background pixels
+        boolean[][] outside = new boolean[w][h];
+        ArrayDeque<Point> queue = new ArrayDeque<>();
+        queue.add(new Point(0, 0));
+        outside[0][0] = true;
+
+        int[] dirX = {1, -1, 0, 0};
+        int[] dirY = {0, 0, 1, -1};
+
+        while (!queue.isEmpty()) {
+            Point p = queue.poll();
+            for (int i = 0; i < 4; i++) {
+                int nx = p.x + dirX[i];
+                int ny = p.y + dirY[i];
+                if (nx >= 0 && nx < w && ny >= 0 && ny < h && !outside[nx][ny]) {
+                    if (((outlineImg.getRGB(nx, ny) >>> 24) & 0xFF) == 0) {
+                        outside[nx][ny] = true;
+                        queue.add(new Point(nx, ny));
+                    }
+                }
+            }
+        }
+
+        // create solid white interior mask
+        BufferedImage whiteInterior = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        int whiteRGB = Color.WHITE.getRGB();
+        for (int px = 0; px < w; px++) {
+            for (int py = 0; py < h; py++) {
+                if (!outside[px][py]) {
+                    whiteInterior.setRGB(px, py, whiteRGB);
+                }
+            }
+        }
+
+        // composite in exact layer order
+        BufferedImage finalImg = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = finalImg.createGraphics();
+
+        // layer a (Back): thin bottom-only drop-shadow
+        BufferedImage darkShadow = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        int darkRGB = new Color(55, 48, 56).getRGB();
+        for (int px = 0; px < w; px++) {
+            for (int py = 0; py < h; py++) {
+                if (!outside[px][py]) {
+                    darkShadow.setRGB(px, py, darkRGB);
+                }
+            }
+        }
+        for (int dy = 1; dy <= 5; dy++) {
+            g2.drawImage(darkShadow, 0, dy, null);
+        }
+
+        // layer b (Middle): solid white fill inside the letters
+        g2.drawImage(whiteInterior, 0, 0, null);
+
+        // layer c (Front): crisp dark inner dividing lines separating each letter
+        g2.drawImage(outlineImg, 0, 0, null);
+
+        g2.dispose();
+        return finalImg;
     }
 }

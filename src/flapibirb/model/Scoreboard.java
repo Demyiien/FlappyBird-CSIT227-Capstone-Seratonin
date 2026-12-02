@@ -12,6 +12,10 @@ public class Scoreboard {
         counter++;
     }
 
+    public void add(int x) {
+        counter += x;
+    }
+
     public void reset() {
         counter = 0;
     }

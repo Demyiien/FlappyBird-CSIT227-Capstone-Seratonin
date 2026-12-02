@@ -1,6 +1,8 @@
 package flapibirb.view;
 
+import flapibirb.controller.GameFacade;
 import flapibirb.controller.GameTime;
+import flapibirb.controller.SoundManager;
 import flapibirb.model.Bird;
 import flapibirb.model.CoolBird;
 import flapibirb.model.Pipe;
@@ -23,31 +25,35 @@ public class Game extends JFrame {
 
     private final int rows = 32;
     private final int cols = 64;
-    private final int cellSize = 24;
+    private final int cellSize;
 
     private Bird bird;
+    private String playerName = "Player";
     private final ArrayList<Pipe> pipes = new ArrayList<>();
     private final Point cameraPos = new Point(0, 0);
-    private final Scoreboard scoreboard = new Scoreboard();
 
+    private final Scoreboard scoreboard = new Scoreboard();
     private GameTime gameTime;
-    private Timer scoreTimer;
+    private boolean gameOverShown = false;
+    private final GameFacade facade;
+    private final int selectedBirb;
+    private KeyEventDispatcher keyDispatcher;
 
     public Game() {
+        this("Player", 1, null);
+    }
+
+    public Game(String playerName, int selectedBirb, GameFacade facade) {
+        this.facade = facade;
+        this.selectedBirb = selectedBirb;
+        this.playerName = (playerName != null && !playerName.trim().isEmpty()) ? playerName.trim() : "Player";
+        cellSize = Math.min(24, Toolkit.getDefaultToolkit().getScreenSize().width/cols/6*6);
+
         loadScoreFont();
 
         // Initialize the bird (using Point(x=col, y=row)) and game table
-        bird = new CoolBird("Player", new Point(8, 14), cellSize);
+        bird = new CoolBird(this.playerName, new Point(8, 14), cellSize);
         initializeTable();
-
-        scoreTimer = new Timer(1000, e -> {
-            if (bird.isAlive()) {
-                scoreboard.increment();
-                mainPanel.repaint();
-            } else {
-                ((Timer) e.getSource()).stop();
-            }
-        });
 
         setTitle("Flappy Birb");
         setContentPane(mainPanel);
@@ -68,7 +74,7 @@ public class Game extends JFrame {
                 JLabel cell = (JLabel) super.getTableCellRendererComponent(
                         table, value, isSelected, hasFocus, row, column);
 
-                // Clear cell defaults so previous icons don't repeat on empty cells
+                // clear cell defaults so previous icons don't repeat on empty cells
                 cell.setOpaque(false);
                 cell.setBackground(new Color(0, 0, 0, 0));
                 cell.setBorder(null);
@@ -77,7 +83,7 @@ public class Game extends JFrame {
 
                 int worldCol = column + getCameraX();
 
-                // Layer order: BGPhoto (mainPanel) -> Pipe -> Bird
+                // layer order: BGPhoto (mainPanel) -> Pipe -> Bird
                 birdLayerIcon = bird.getIconAt(new Point(worldCol, row));
                 pipeLayerIcon = null;
                 for (Pipe pipe : pipes) {
@@ -103,16 +109,16 @@ public class Game extends JFrame {
             }
         });
 
-        // Wait for the first jump key press to start GameTime & scoreboard, and require key release between jumps
-        KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(e -> {
+        // wait for the first jump key press to start GameTime & scoreboard, and require key release between jumps
+        keyDispatcher = e -> {
+            if (!isActive() || !bird.isAlive()) {
+                return false;
+            }
             int code = e.getKeyCode();
             if (code == KeyEvent.VK_SPACE || code == KeyEvent.VK_UP || code == KeyEvent.VK_W) {
                 if (e.getID() == KeyEvent.KEY_PRESSED) {
                     if (!gameTime.isRunning()) {
                         gameTime.start();
-                    }
-                    if (!scoreTimer.isRunning()) {
-                        scoreTimer.start();
                     }
                     bird.jump();
                     return true;
@@ -122,7 +128,16 @@ public class Game extends JFrame {
                 }
             }
             return false;
-        });
+        };
+        KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(keyDispatcher);
+
+        // Fallback sound loading when Game is constructed directly without GameFacade
+        if (facade == null) {
+            SoundManager.load("fly", "assets/sounds/flappy-bird-fly.wav");
+            SoundManager.load("point", "assets/sounds/flappy-bird-point.wav");
+            SoundManager.load("hit", "assets/sounds/flappy-bird-die-punch.wav");
+            SoundManager.load("die", "assets/sounds/flappy-bird-die.wav");
+        }
     }
 
     private void loadScoreFont() {
@@ -196,12 +211,20 @@ public class Game extends JFrame {
         mainPanel.add(gameTable, new GridBagConstraints());
     }
 
+    public JPanel getMainPanel() {
+        return mainPanel;
+    }
+
     public JTable getGameTable() {
         return gameTable;
     }
 
     public Bird getBird() {
         return bird;
+    }
+
+    public ArrayList<Pipe> getPipes() {
+        return pipes;
     }
 
     public Scoreboard getScoreboard() {
@@ -232,14 +255,89 @@ public class Game extends JFrame {
         pipes.removeIf(pipe -> pipe.getCol() - getCameraX() <= -3);
     }
 
+    public GameTime getGameTime() {
+        return gameTime;
+    }
+
+    public int getSelectedBirb() {
+        return selectedBirb;
+    }
+
+    public void setPlayerName(String playerName) {
+        if (playerName != null && !playerName.trim().isEmpty()) {
+            this.playerName = playerName.trim();
+        }
+    }
+
+    public void stopGameLoop() {
+        if (gameTime != null) {
+            gameTime.stop();
+        }
+    }
+
+    // Stops the game loop, removes the global key listener, and closes the frame
+    public void cleanupAndDispose() {
+        stopGameLoop();
+        if (keyDispatcher != null) {
+            KeyboardFocusManager.getCurrentKeyboardFocusManager().removeKeyEventDispatcher(keyDispatcher);
+            keyDispatcher = null;
+        }
+        dispose();
+    }
+
+    public void onGameOver() {
+        if (facade != null) {
+            facade.endSession(scoreboard.getCounter());
+            return;
+        }
+
+        if (gameOverShown) {
+            return;
+        }
+        gameOverShown = true;
+        int finalScore = scoreboard.getCounter();
+        int previousBest = StartLeaderboardDialog.getBestScore(playerName);
+        boolean isNewBest = finalScore > previousBest;
+        int bestScore = Math.max(previousBest, finalScore);
+        StartLeaderboardDialog.writeScore(playerName, finalScore);
+
+        StartLeaderboardDialog dialog = new StartLeaderboardDialog();
+        dialog.setGameOverMode(playerName, finalScore, bestScore, isNewBest);
+        dialog.setModal(true);
+        dialog.setVisible(true);
+
+        if (dialog.isStarted()) {
+            resetGame(dialog.getPlayerName());
+        } else {
+            cleanupAndDispose();
+            System.exit(0);
+        }
+    }
+
+    public void resetGame(String newPlayerName) {
+        setPlayerName(newPlayerName);
+        resetGame();
+    }
+
+    private void resetGame() {
+        gameOverShown = false;
+        bird = new CoolBird(playerName, new Point(8, 14), cellSize); // new birb
+        pipes.clear();
+        cameraPos.x = 0;
+        gameTime.resetGameTime();
+        scoreboard.reset();
+        gameTime.reset();
+        mainPanel.repaint();
+        toFront();
+        requestFocus();
+    }
+
     public void addPipe() {
         pipes.add(new Pipe(cols + 1 + getCameraX(), rows, cellSize));
     }
 
+
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            Game screen = new Game();
-            screen.setVisible(true);
-        });
+        new GameFacade().startSession();
     }
 }

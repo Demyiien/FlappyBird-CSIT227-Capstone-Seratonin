@@ -1,6 +1,7 @@
 package flapibirb.model;
 
 import flapibirb.controller.GObject;
+import flapibirb.controller.SoundManager;
 
 import javax.swing.*;
 import java.awt.*;
@@ -12,6 +13,7 @@ public abstract class Bird implements GObject {
     private String name;
     private int score;
     private boolean isAlive;
+    private Pipe.ObjectStatus status = Pipe.ObjectStatus.OUT;
     private double velocity;
     private double gravity;
 
@@ -108,6 +110,7 @@ public abstract class Bird implements GObject {
         if (!isAlive || !canJump) {
             return;
         }
+        SoundManager.play("fly");
         canJump = false;
         velocity = JUMP_VELOCITY;
         setRotationAngle(JUMP_UP_ANGLE);
@@ -144,6 +147,32 @@ public abstract class Bird implements GObject {
             setRotationAngle(rotationAngle + rotateStep);
         }
     }
+    // lets the bird arc up and fall to the floor, returning true when it lands
+    public boolean updateDeathFall(int rows) {
+        velocity = Math.min(MAX_FALL_VELOCITY, velocity + gravity);
+        pos.y += velocity;
+
+        if (pos.y < 0.0) {
+            pos.y = 0.0;
+            velocity = 0.0;
+        }
+
+        if (velocity < FALL_ROTATE_THRESHOLD) {
+            setRotationAngle(JUMP_UP_ANGLE);
+        } else {
+            double rotateStep = FALL_ROTATE_BASE_SPEED + (velocity * FALL_ROTATE_VEL_SCALE);
+            setRotationAngle(rotationAngle + rotateStep);
+        }
+
+        double maxRow = rows - 2;
+        if (pos.y >= maxRow) {
+            pos.y = maxRow;
+            velocity = 0.0;
+            return true;
+        }
+
+        return false;
+    }
 
     public void setRotationAngle(double angleDegrees) {
         rotationAngle = Math.max(JUMP_UP_ANGLE, Math.min(MAX_FALL_ANGLE, angleDegrees));
@@ -156,8 +185,11 @@ public abstract class Bird implements GObject {
 
     @Override
     public void die() {
+        SoundManager.play("hit");
+        SoundManager.play("die");
         isAlive = false;
-        velocity = 0.0;
+        velocity = JUMP_VELOCITY;
+        setRotationAngle(JUMP_UP_ANGLE);
     }
 
     public boolean isFlying() {
@@ -208,6 +240,14 @@ public abstract class Bird implements GObject {
 
     public Point getPos() {
         return pos;
+    }
+
+    public Pipe.ObjectStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(Pipe.ObjectStatus s) {
+        status = s;
     }
 
     public void setPos(Point pos) {
