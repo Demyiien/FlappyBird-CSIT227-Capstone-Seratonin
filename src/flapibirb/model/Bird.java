@@ -175,6 +175,7 @@ public abstract class Bird implements GObject {
         SoundManager.play("die");
         isAlive = false;
         velocity = JUMP_VELOCITY;
+        pos.y = Math.max(pos.y, -2);
         setRotationAngle(JUMP_UP_ANGLE);
     }
 
