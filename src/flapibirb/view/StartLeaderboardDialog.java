@@ -1,5 +1,7 @@
 package flapibirb.view;
 
+import flapibirb.controller.SoundManager;
+
 import javax.swing.*;
 import javax.swing.border.*;
 import javax.swing.table.*;
@@ -611,6 +613,7 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
 
         rb.setIcon(createBirbBadgeIcon(defaultSprite, false));
         rb.setSelectedIcon(createBirbBadgeIcon(selectedSprite != null ? selectedSprite : defaultSprite, true));
+        rb.addActionListener(e -> SoundManager.play("select"));
     }
 
     private Icon createBirbBadgeIcon(BufferedImage sprite, boolean selected) {

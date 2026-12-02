@@ -15,9 +15,11 @@ public class GameFacade {
     private boolean gameEnded = false;
 
     public void startSession() {
-        // show start menu and wait until player clicks Play or closes it
-        StartLeaderboardDialog dialog = new StartLeaderboardDialog();
-        dialog.setModal(true);
+        // preload sounds first so the bird-select sound is ready in the start dialog
+        preloadSounds();
+
+        // show start menu using Liyah's Singleton and wait until player clicks Play or closes it
+        StartLeaderboardDialog dialog = GameInstance.getInstanceOfSLD();
         dialog.setVisible(true);
 
         if (!dialog.isStarted()) {
@@ -34,9 +36,9 @@ public class GameFacade {
         }
 
         gameEnded = false;
-        preloadSounds();
 
-        game = new Game(playerName, selectedBirb, this);
+        // use Liyah's Singleton to get the single Game window instance
+        game = GameInstance.getInstanceOfGame(playerName, selectedBirb, this);
         game.setVisible(true);
     }
 
@@ -60,7 +62,7 @@ public class GameFacade {
         int bestScore = Math.max(previousBest, score);
         StartLeaderboardDialog.writeScore(playerName, score);
 
-        // open Game Over dialog with medal and Play Again button
+        // open a fresh Game Over dialog (keeps the Start singleton untouched)
         StartLeaderboardDialog dialog = new StartLeaderboardDialog();
         dialog.setGameOverMode(playerName, score, bestScore, isNewBest);
         dialog.setModal(true);
@@ -80,6 +82,7 @@ public class GameFacade {
         if (soundsLoaded) {
             return;
         }
+        SoundManager.load("select", "assets/sounds/bird-select.wav");
         SoundManager.load("fly", "assets/sounds/flappy-bird-fly.wav");
         SoundManager.load("point", "assets/sounds/flappy-bird-point.wav");
         SoundManager.load("hit", "assets/sounds/flappy-bird-die-punch.wav");
