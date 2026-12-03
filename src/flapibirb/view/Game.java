@@ -217,7 +217,7 @@ public class Game extends JFrame {
 
         gameTable.setIntercellSpacing(new Dimension(0, 0));
         gameTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
-        gameTable.setShowGrid(true);
+        gameTable.setShowGrid(false);
         gameTable.setGridColor(Color.GRAY);
         gameTable.setTableHeader(null);
         gameTable.setFocusable(false);
