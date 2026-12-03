@@ -21,8 +21,9 @@ public class Game extends JFrame {
     private JPanel mainPanel;
     private JScrollPane mainScrollPane;
 
-    private final Point offset = new Point(0, -5);
-    private int rows = 32;
+    private final Point offset = new Point(0, 0);
+    private final int gameRows = 32;
+    private int tableRows = 32;
     private int cols = 64;
     private final int cellSize;
 
@@ -47,11 +48,17 @@ public class Game extends JFrame {
         this.facade = facade;
         this.selectedBirb = selectedBirb;
         this.playerName = (playerName != null && !playerName.trim().isEmpty()) ? playerName.trim() : "Player";
-        cellSize = Math.min(24, Toolkit.getDefaultToolkit().getScreenSize().width/cols/6*6);
-        offset.x = (double) Toolkit.getDefaultToolkit().getScreenSize().width/cellSize - cols;
+        Rectangle usable = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        cellSize = Math.min(24, usable.width / cols / 6 * 6);
+
+        offset.x = Math.max(0, (double) usable.width / cellSize - cols);
+        offset.y = Math.max(0, (double) usable.height / cellSize - gameRows);
 
         cols += (int) offset.x;
-        cameraPos.x -= offset.x/2;
+        tableRows = gameRows + (int) offset.y;
+
+        cameraPos.x = -offset.x / 2;
+        cameraPos.y = -Math.floor(offset.y / 2);
 
         loadScoreFont();
 
@@ -61,7 +68,9 @@ public class Game extends JFrame {
 
         setTitle("Flappy Birb");
         setContentPane(mainPanel);
-        setMinimumSize(new Dimension(1600, 300));
+        setOpacity(1);
+        setBackground(new Color(136, 214, 255));
+        setMinimumSize(new Dimension(64 * cellSize, gameRows * cellSize));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setExtendedState(JFrame.MAXIMIZED_BOTH);
         setLocationRelativeTo(null);
@@ -88,6 +97,12 @@ public class Game extends JFrame {
 
                 int worldCol = column + getCameraX();
                 int worldRow = row + getCameraY();
+
+                if (worldRow >= gameRows) {
+                    // add your ground ImageIcon to layers here
+                    layers.add(Ground.getIconAt(worldRow, gameRows, cellSize));
+                    return cell;
+                }
 
                 // layer order: BGPhoto (mainPanel) -> Pipe -> Bird
                 for (GameBackgroundObject object : backgroundObjects) {
@@ -166,14 +181,10 @@ public class Game extends JFrame {
     }
 
     public void initializeTable() {
-        Image backgroundImage = new ImageIcon("assets/images/blueBG.jpg").getImage();
         mainPanel = new JPanel(new GridBagLayout()) {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
-                if (backgroundImage != null) {
-                    g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
-                }
 
                 // Draw score overlay at top-center with shadow for readability
                 g.setFont(new Font("Flappy Bird", Font.PLAIN, 82));
@@ -189,8 +200,10 @@ public class Game extends JFrame {
             }
         };
 
+        mainPanel.setOpaque(false);
+
         // 32x64 grid with 24px cells (total size is 1536x768)
-        DefaultTableModel model = new DefaultTableModel(rows, cols);
+        DefaultTableModel model = new DefaultTableModel(tableRows, cols);
 
         gameTable = new JTable(model);
         gameTable.setRowHeight(cellSize);
@@ -217,7 +230,7 @@ public class Game extends JFrame {
             mainScrollPane.getViewport().setBackground(new Color(0, 0, 0, 0));
         }
 
-        gameTable.setPreferredScrollableViewportSize(new Dimension(cols * cellSize, rows * cellSize));
+        gameTable.setPreferredScrollableViewportSize(new Dimension(cols * cellSize, tableRows * cellSize));
 
         mainPanel.setFocusable(true);
         mainPanel.add(gameTable, new GridBagConstraints());
@@ -244,7 +257,7 @@ public class Game extends JFrame {
     }
 
     public int getRows() {
-        return rows;
+        return gameRows;
     }
 
     public int getCols() {
@@ -268,6 +281,7 @@ public class Game extends JFrame {
     }
 
     public void handleObjects() {
+        System.out.printf("%d %d%n", pipes.size(), backgroundObjects.size());
         pipes.removeIf(pipe -> pipe.getCol() - getCameraX() <= -pipe.getWidth());
         backgroundObjects.removeIf(
                 object -> object.getCol() - getCameraX() <= -object.getWidth()
@@ -342,6 +356,7 @@ public class Game extends JFrame {
         gameOverShown = false;
         bird = new CoolBird(playerName, new Point(8, 14), cellSize); // new birb
         pipes.clear();
+        backgroundObjects.clear();
         cameraPos.x = -offset.x/2;
         gameTime.resetGameTime();
         scoreboard.reset();
@@ -352,15 +367,15 @@ public class Game extends JFrame {
     }
 
     public void addPipe() {
-        pipes.add(new Pipe(cols + 1 + getCameraX(), rows, cellSize));
+        pipes.add(new Pipe(cols + 1 + getCameraX(), gameRows, cellSize));
     }
 
     public void addBuilding() {
-        backgroundObjects.add(new Building(cols + 1 + getCameraX(), rows, cellSize));
+        backgroundObjects.add(new Building(cols + 1 + getCameraX(), gameRows, cellSize));
     }
 
     public void addCloud() {
-        backgroundObjects.add(new Cloud(cols + 1 + getCameraX(), rows, cellSize));
+        backgroundObjects.add(new Cloud(cols + 1 + getCameraX(), gameRows, cellSize));
     }
 
     public static void main(String[] args) {
