@@ -4,6 +4,11 @@ import flapibirb.controller.GameBackgroundObject;
 import flapibirb.controller.GameFacade;
 import flapibirb.controller.GameTime;
 import flapibirb.controller.SoundManager;
+
+import flapibirb.controller.BirdFactory;
+import flapibirb.controller.BirdType;
+import flapibirb.controller.BirdInterface;
+
 import flapibirb.model.*;
 import flapibirb.model.Point;
 
@@ -27,8 +32,9 @@ public class Game extends JFrame {
     private int cols = 64;
     private final int cellSize;
 
-    private Bird bird;
-    private String playerName = "Player";
+    private BirdInterface bird;
+    private String playerName;
+    private BirdType birdType;
     private final ArrayList<Pipe> pipes = new ArrayList<>();
     private final ArrayList<GameBackgroundObject> backgroundObjects = new ArrayList<>();
     private final Point cameraPos = new Point(0, 0);
@@ -48,8 +54,11 @@ public class Game extends JFrame {
         this.facade = facade;
         this.selectedBirb = selectedBirb;
         this.playerName = (playerName != null && !playerName.trim().isEmpty()) ? playerName.trim() : "Player";
+
         Rectangle usable = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
         cellSize = Math.min(24, usable.width / cols / 6 * 6);
+
+        birdType = BirdType.fromChoice(selectedBirb); //convert int choice to BirdType
 
         offset.x = Math.max(0, (double) usable.width / cellSize - cols);
         offset.y = Math.max(0, (double) usable.height / cellSize - gameRows);
@@ -63,7 +72,7 @@ public class Game extends JFrame {
         loadScoreFont();
 
         // Initialize the bird (using Point(x=col, y=row)) and game table
-        bird = new CoolBird(this.playerName, new Point(8, 14), cellSize);
+        bird = BirdFactory.create(birdType, playerName, new Point(8, 14), cellSize);
         initializeTable();
 
         setTitle("Flappy Birb");
@@ -244,7 +253,7 @@ public class Game extends JFrame {
         return gameTable;
     }
 
-    public Bird getBird() {
+    public BirdInterface getBird() {
         return bird;
     }
 
@@ -354,7 +363,7 @@ public class Game extends JFrame {
 
     private void resetGame() {
         gameOverShown = false;
-        bird = new CoolBird(playerName, new Point(8, 14), cellSize); // new birb
+        bird = BirdFactory.create(birdType, playerName, new Point(8, 14), cellSize); // new birb
         pipes.clear();
         backgroundObjects.clear();
         cameraPos.x = -offset.x/2;
