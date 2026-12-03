@@ -5,6 +5,15 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 
 public interface GameBackgroundObject {
+    static ImageIcon loadScaledIcon(String path, int cellSize) {
+        Image raw = new ImageIcon(path).getImage();
+        BufferedImage buf = new BufferedImage(cellSize, cellSize, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g2 = buf.createGraphics();
+        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g2.drawImage(raw, 0, 0, cellSize, cellSize, null);
+        g2.dispose();
+        return new ImageIcon(buf);
+    }
     static ImageIcon[][] loadSplitScaledIcon(String path, int cellSize, int width, int height) {
         ImageIcon[][] splitAssets = new ImageIcon[height][width];
 

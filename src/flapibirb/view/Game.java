@@ -68,6 +68,8 @@ public class Game extends JFrame {
 
         setTitle("Flappy Birb");
         setContentPane(mainPanel);
+        setOpacity(1);
+        setBackground(new Color(136, 214, 255));
         setMinimumSize(new Dimension(64 * cellSize, gameRows * cellSize));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setExtendedState(JFrame.MAXIMIZED_BOTH);
@@ -98,6 +100,7 @@ public class Game extends JFrame {
 
                 if (worldRow >= gameRows) {
                     // add your ground ImageIcon to layers here
+                    layers.add(Ground.getIconAt(worldRow, gameRows, cellSize));
                     return cell;
                 }
 
@@ -178,14 +181,10 @@ public class Game extends JFrame {
     }
 
     public void initializeTable() {
-        Image backgroundImage = new ImageIcon("assets/images/blueBG.jpg").getImage();
         mainPanel = new JPanel(new GridBagLayout()) {
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
-                if (backgroundImage != null) {
-                    g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
-                }
 
                 // Draw score overlay at top-center with shadow for readability
                 g.setFont(new Font("Flappy Bird", Font.PLAIN, 82));
@@ -200,6 +199,8 @@ public class Game extends JFrame {
                 g.drawString(scoreText, x, y);
             }
         };
+
+        mainPanel.setOpaque(false);
 
         // 32x64 grid with 24px cells (total size is 1536x768)
         DefaultTableModel model = new DefaultTableModel(tableRows, cols);
@@ -280,6 +281,7 @@ public class Game extends JFrame {
     }
 
     public void handleObjects() {
+        System.out.printf("%d %d%n", pipes.size(), backgroundObjects.size());
         pipes.removeIf(pipe -> pipe.getCol() - getCameraX() <= -pipe.getWidth());
         backgroundObjects.removeIf(
                 object -> object.getCol() - getCameraX() <= -object.getWidth()
@@ -354,6 +356,7 @@ public class Game extends JFrame {
         gameOverShown = false;
         bird = new CoolBird(playerName, new Point(8, 14), cellSize); // new birb
         pipes.clear();
+        backgroundObjects.clear();
         cameraPos.x = -offset.x/2;
         gameTime.resetGameTime();
         scoreboard.reset();

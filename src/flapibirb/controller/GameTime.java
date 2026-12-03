@@ -41,11 +41,11 @@ public class GameTime {
                 }
                 if (ticks == nextBldg) {
                     game.addBuilding();
-                    nextBldg += RANDOM.nextInt(21, 42);
+                    nextBldg += 75 + RANDOM.nextInt(0, 25);
                 }
                 if (ticks == nextCloud) {
                     game.addCloud();
-                    nextCloud += RANDOM.nextInt(80, 130);
+                    nextCloud += 80 + RANDOM.nextInt(0, 50);
                 }
 
                 // check floor and pipe collisions every tick so fast falls don't skip past
