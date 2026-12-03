@@ -14,15 +14,11 @@ public class Building implements GameBackgroundObject {
     private static int cachedCellSize = -1;
     private final static String[] assets = {
             "assets/images/bldg-2x2.png",
-            "assets/images/bldg-3x3.png",
-            "assets/images/bldg-2x3.png",
-            "assets/images/bldg-3x4.png",
+            "assets/images/bldg-2x4.png",
     };
     private final static int[][] dimensions = {
             {2, 2},
-            {3, 3},
-            {2, 3},
-            {4, 4}
+            {2, 4}
     };
     private static final ArrayList<ImageIcon[][]> icons = new ArrayList<>();
 

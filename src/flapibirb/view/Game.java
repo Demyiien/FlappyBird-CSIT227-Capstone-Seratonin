@@ -281,7 +281,6 @@ public class Game extends JFrame {
     }
 
     public void handleObjects() {
-        System.out.printf("%d %d%n", pipes.size(), backgroundObjects.size());
         pipes.removeIf(pipe -> pipe.getCol() - getCameraX() <= -pipe.getWidth());
         backgroundObjects.removeIf(
                 object -> object.getCol() - getCameraX() <= -object.getWidth()
