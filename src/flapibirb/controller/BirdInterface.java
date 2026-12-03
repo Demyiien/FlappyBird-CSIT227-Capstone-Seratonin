@@ -1,6 +1,8 @@
 package flapibirb.controller;
 
 import javax.swing.*;
+
+import flapibirb.model.Pipe;
 import flapibirb.model.Point;
 
 public interface BirdInterface extends GObject {
@@ -11,6 +13,7 @@ public interface BirdInterface extends GObject {
     void releaseJump();
     boolean isFlying();
     boolean isAlive();
+    boolean updateDeathFall(int rows);
 
     // Rendering
     ImageIcon getIconAt(Point cellPos);
@@ -26,6 +29,8 @@ public interface BirdInterface extends GObject {
     void setCol(int col);
     Point getPos();
     void setPos(Point pos);
+    Pipe.ObjectStatus getStatus();
+    void setStatus(Pipe.ObjectStatus s);
 
     // State
     String getName();

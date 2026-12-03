@@ -1,6 +1,7 @@
 package flapibirb.controller.decorator;
 
 import flapibirb.controller.BirdInterface;
+import flapibirb.model.Pipe;
 import flapibirb.model.Point;
 import javax.swing.*;
 
@@ -21,6 +22,7 @@ public abstract class BirdDecorator implements BirdInterface {
     @Override public void die() { bird.die(); }
     @Override public boolean isFlying() { return bird.isFlying(); }
     @Override public boolean isAlive() { return bird.isAlive(); }
+    @Override public boolean updateDeathFall(int rows) { return bird.updateDeathFall(rows); }
 
     @Override public ImageIcon getIconAt(Point cellPos) { return bird.getIconAt(cellPos); }
     @Override public ImageIcon getIconAt(int r, int c) { return bird.getIconAt(r, c); }
@@ -28,6 +30,8 @@ public abstract class BirdDecorator implements BirdInterface {
     @Override public double getRotationAngle() { return bird.getRotationAngle(); }
     @Override public void setSprite(String imagePath) { bird.setSprite(imagePath); }
 
+    @Override public Pipe.ObjectStatus getStatus() { return bird.getStatus(); }
+    @Override  public void setStatus(Pipe.ObjectStatus s) { bird.setStatus(s); }
     @Override public int getRow() { return bird.getRow(); }
     @Override public void setRow(int row) { bird.setRow(row); }
     @Override public int getCol() { return bird.getCol(); }

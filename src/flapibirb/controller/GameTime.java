@@ -24,7 +24,7 @@ public class GameTime {
         int rows = game.getRows();
 
         timer = new Timer(5, e -> {
-            Bird bird = game.getBird(); // when the bird is reset, it will grab a new bird instead of holding onto the dead one
+            BirdInterface bird = game.getBird(); // when the bird is reset, it will grab a new bird instead of holding onto the dead one
             game.handleObjects();
 
             if (bird.isAlive()) {
