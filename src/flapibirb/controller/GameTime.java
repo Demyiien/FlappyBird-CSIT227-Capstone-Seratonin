@@ -15,6 +15,8 @@ public class GameTime {
     private final Timer timer;
     private long ticks = 0;
     private int nextPipe = 0;
+    private int nextBldg = 0;
+    private int nextCloud = 0;
 
     public GameTime(Game game) {
         resetGameTime();
@@ -36,6 +38,14 @@ public class GameTime {
                 if (ticks == nextPipe) {
                     game.addPipe();
                     nextPipe += RANDOM.nextInt(100, 125);
+                }
+                if (ticks == nextBldg) {
+                    game.addGroundObject();
+                    nextBldg += game.getGroundObjects().getLast().getWidth() * 7;
+                }
+                if (ticks == nextCloud) {
+                    game.addSkyObject();
+                    nextCloud += (game.getSkyObjects().getLast().getWidth() + RANDOM.nextInt(5, 15)) * 7;
                 }
 
                 // check floor and pipe collisions every tick so fast falls don't skip past
@@ -79,6 +89,8 @@ public class GameTime {
 
     public void resetGameTime() {
         nextPipe = 0;
+        nextBldg = 0;
+        nextCloud = 0;
     }
 
     public void start() {

@@ -20,6 +20,20 @@ public class GameFacade {
         dialog.setOnPlayCallback(() -> {
             playerName = dialog.getPlayerName();
             selectedBirb = dialog.getSelectedBirb();
+        // preload sounds first so the bird-select sound is ready in the start dialog
+        preloadSounds();
+
+        // show start menu using Liyah's Singleton and wait until player clicks Play or closes it
+        StartLeaderboardDialog dialog = GameInstance.getInstanceOfSLD();
+        dialog.setVisible(true);
+
+        if (!dialog.isStarted()) {
+            System.exit(0);
+            return;
+        }
+
+        playerName = dialog.getPlayerName();
+        selectedBirb = dialog.getSelectedBirb();
 
             if (playerName.isEmpty() || selectedBirb < 1 || selectedBirb > 5) {
                 JOptionPane.showMessageDialog(null, "Please enter a valid name and pick a bird.");
@@ -33,6 +47,11 @@ public class GameFacade {
             game.setVisible(true);
         });
         dialog.setVisible(true);
+        gameEnded = false;
+
+        // use Liyah's Singleton to get the single Game window instance
+        game = GameInstance.getInstanceOfGame(playerName, selectedBirb, this);
+        game.setVisible(true);
     }
 
     public void endSession(int score) {
@@ -56,6 +75,7 @@ public class GameFacade {
         StartLeaderboardDialog.writeScore(playerName, score);
 
         // open Game Over frame with medal, Play Again, Leaderboard, and New Game buttons
+        // open a fresh Game Over dialog (keeps the Start singleton untouched)
         StartLeaderboardDialog dialog = new StartLeaderboardDialog();
         dialog.setGameOverMode(playerName, score, bestScore, isNewBest);
         dialog.setOnPlayCallback(() -> {
@@ -77,6 +97,7 @@ public class GameFacade {
         if (soundsLoaded) {
             return;
         }
+        SoundManager.load("select", "assets/sounds/bird-select.wav");
         SoundManager.load("fly", "assets/sounds/flappy-bird-fly.wav");
         SoundManager.load("point", "assets/sounds/flappy-bird-point.wav");
         SoundManager.load("hit", "assets/sounds/flappy-bird-die-punch.wav");
