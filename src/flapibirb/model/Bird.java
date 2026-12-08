@@ -10,7 +10,7 @@ import java.awt.image.BufferedImage;
 public abstract class Bird implements GObject {
 
     private Point pos;
-    private String name;
+    private final String name;
     private int score;
     private boolean isAlive;
     private Pipe.ObjectStatus status = Pipe.ObjectStatus.OUT;
@@ -52,7 +52,7 @@ public abstract class Bird implements GObject {
         this.gravity = DEFAULT_GRAVITY;
         this.cellSize = cellSize;
 
-        Image originalBird = new ImageIcon("assets/images/birds/flappy-icon.png").getImage();
+        Image originalBird = new ImageIcon("assets/images/birds/tjparrot.png").getImage();
         int rawW = originalBird.getWidth(null);
         int rawH = originalBird.getHeight(null);
 
@@ -161,7 +161,7 @@ public abstract class Bird implements GObject {
     }
 
     public void setRotationAngle(double angleDegrees) {
-        rotationAngle = Math.max(JUMP_UP_ANGLE, Math.min(MAX_FALL_ANGLE, angleDegrees));
+        rotationAngle = Math.clamp(angleDegrees, JUMP_UP_ANGLE, MAX_FALL_ANGLE);
         updateRotatedIcons(rotationAngle);
     }
 

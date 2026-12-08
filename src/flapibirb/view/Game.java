@@ -1,6 +1,5 @@
 package flapibirb.view;
 
-import flapibirb.controller.GameBackgroundObject;
 import flapibirb.controller.GameFacade;
 import flapibirb.controller.GameTime;
 import flapibirb.controller.SoundManager;
@@ -416,7 +415,7 @@ public class Game extends JFrame {
     }
 
     public void addSkyObject() {
-        skyObjects.add(new SkyObject(cols + 1 + getCameraX(), gameRows, cellSize));
+        skyObjects.add(new SkyObject(cols + 1 + getCameraX() + skyObjectOffset, gameRows, cellSize));
     }
 
     public void addSkyObject(int x) {

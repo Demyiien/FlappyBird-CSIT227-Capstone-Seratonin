@@ -48,14 +48,11 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
     private static final Color RANK_BRONZE_TEXT = new Color(166, 94, 46);
 
     // pnlMain bg & banner fields
-    private final URL imgUrl = getClass().getResource("/blueBG.jpg");
-    private final Image backgroundImage = (imgUrl != null) ? new ImageIcon(imgUrl).getImage() : null;
-    private Font bannerFont;
+    private final Image backgroundImage =new ImageIcon("assets/images/city-bg.png").getImage();
+    private final Font bannerFont;
     private BufferedImage cachedBannerImg;
     private BufferedImage cachedBannerBirdImg;
 
-    // ButtonGroup so only one can be picked at a time
-    private ButtonGroup birbGroup;
     private boolean started = false;
     private boolean gameOverMode = false;
     private String gameOverPlayerName = "";
@@ -79,7 +76,8 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
         cachedBannerBirdImg = loadSyncScaledImage("assets/images/birds/flappy-icon.png", 68, 68);
 
         // initialize birbGroup ButtonGroup
-        birbGroup = new ButtonGroup();
+        // ButtonGroup so only one can be picked at a time
+        ButtonGroup birbGroup = new ButtonGroup();
         birbGroup.add(birb1rb);
         birbGroup.add(birb2rb);
         birbGroup.add(birb3rb);
@@ -90,23 +88,23 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
         setupBirbOption(
                 birb1rb,
                 "assets/images/birds/flappy-icon.png",
-                "assets/images/birds/liyahBird.png");
+                "assets/images/birds/flappy-icon.png");
         setupBirbOption(
                 birb2rb,
-                "assets/images/birds/flappy-icon.png",
-                "assets/images/birds/liyahBird.png");
+                "assets/images/birds/liyahkeet.png",
+                "assets/images/birds/liyahkeet.png");
         setupBirbOption(
                 birb3rb,
-                "assets/images/birds/flappy-icon.png",
-                "assets/images/birds/liyahBird.png");
+                "assets/images/birds/tjparrot.png",
+                "assets/images/birds/tjparrot.png");
         setupBirbOption(
                 birb4rb,
                 "assets/images/birds/flappy-icon.png",
-                "assets/images/birds/liyahBird.png");
+                "assets/images/birds/flappy-icon.png");
         setupBirbOption(
                 birb5rb,
                 "assets/images/birds/flappy-icon.png",
-                "assets/images/birds/liyahBird.png");
+                "assets/images/birds/flappy-icon.png");
 
         // default selection so a birb is always chosen
         birb1rb.setSelected(true);
@@ -616,8 +614,8 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
     }
 
     private void setupBirbOption(JRadioButton rb, String defaultPath, String selectedPath) {
-        BufferedImage defaultSprite = loadSyncScaledImage(defaultPath, 40, 40);
-        BufferedImage selectedSprite = loadSyncScaledImage(selectedPath, 40, 40);
+        BufferedImage defaultSprite = loadSyncScaledImage(defaultPath, 40, 40, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        BufferedImage selectedSprite = loadSyncScaledImage(selectedPath, 40, 40, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
 
         rb.setText("");
         rb.setOpaque(false);
@@ -713,7 +711,7 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
         }
     }
 
-    private BufferedImage loadSyncScaledImage(String path, int w, int h) {
+    private BufferedImage loadSyncScaledImage(String path, int w, int h, Object interpolation) {
         try {
             Image img = new ImageIcon(path).getImage();
             if (img == null || img.getWidth(null) <= 0) {
@@ -722,7 +720,7 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
 
             BufferedImage scaled = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
             Graphics2D g2 = scaled.createGraphics();
-            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, interpolation);
             g2.drawImage(img, 0, 0, w, h, null);
             g2.dispose();
             return scaled;
@@ -730,6 +728,10 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
             System.err.println("Error loading image " + path + ": " + e.getMessage());
             return null;
         }
+    }
+
+    private BufferedImage loadSyncScaledImage(String path, int w, int h) {
+        return loadSyncScaledImage(path, w, h, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
     }
 
     private void styleGoldRoundedButton(JButton btn, Font font, Insets padding) {
