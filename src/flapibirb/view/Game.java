@@ -54,7 +54,7 @@ public class Game extends JFrame {
         this.selectedBirb = selectedBirb;
         this.playerName = (playerName != null && !playerName.trim().isEmpty()) ? playerName.trim() : "Player";
         Rectangle usable = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
-        cellSize = 24;
+        cellSize = Math.clamp(Math.min(usable.width / cols, (usable.height - 40) / gameRows), 8, 24);
 
         offset.x = Math.max(0, (double) usable.width / cellSize - cols);
         offset.y = Math.max(0, (double) usable.height / cellSize - gameRows);
