@@ -36,7 +36,7 @@ public class Pipe implements GObject {
 
     public Pipe(int startCol, int totalRows, int cellSize) {
         width = RANDOM.nextInt(2, 5);
-        height = RANDOM.nextInt(8, 10);
+        height = RANDOM.nextInt(9, 12);
 
         pipeX = startCol;
         pipeY = RANDOM.nextInt(2, totalRows - 2 - height);
@@ -57,12 +57,12 @@ public class Pipe implements GObject {
         if (cachedCellSize == cellSize) {
             return;
         }
-        tipLeftIcon = loadScaledIcon("assets/images/pipe-tip-left.png", cellSize);
-        tipCenterIcon = loadScaledIcon("assets/images/pipe-tip-center.png", cellSize);
-        tipRightIcon = loadScaledIcon("assets/images/pipe-tip-right.png", cellSize);
-        hoseLeftIcon = loadScaledIcon("assets/images/pipe-hose-left.png", cellSize);
-        hoseCenterIcon = loadScaledIcon("assets/images/pipe-hose-center.png", cellSize);
-        hoseRightIcon = loadScaledIcon("assets/images/pipe-hose-right.png", cellSize);
+        tipLeftIcon = loadScaledIcon("assets/images/pipe/pipe-tip-left.png", cellSize);
+        tipCenterIcon = loadScaledIcon("assets/images/pipe/pipe-tip-center.png", cellSize);
+        tipRightIcon = loadScaledIcon("assets/images/pipe/pipe-tip-right.png", cellSize);
+        hoseLeftIcon = loadScaledIcon("assets/images/pipe/pipe-hose-left.png", cellSize);
+        hoseCenterIcon = loadScaledIcon("assets/images/pipe/pipe-hose-center.png", cellSize);
+        hoseRightIcon = loadScaledIcon("assets/images/pipe/pipe-hose-right.png", cellSize);
         cachedCellSize = cellSize;
     }
 
@@ -117,6 +117,10 @@ public class Pipe implements GObject {
 
     public int getCol() {
         return pipeX;
+    }
+
+    public int getWidth() {
+        return width;
     }
 
     @Override
