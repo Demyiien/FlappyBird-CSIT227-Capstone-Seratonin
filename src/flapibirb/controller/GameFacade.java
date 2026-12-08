@@ -79,6 +79,7 @@ public class GameFacade {
                 game.cleanupAndDispose();
                 game = null;
             }
+            GameInstance.clearGameInstance();
             startSession(playerName);
         });
         dialog.setVisible(true);

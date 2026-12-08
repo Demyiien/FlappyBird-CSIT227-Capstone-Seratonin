@@ -32,4 +32,8 @@ public class GameInstance {
         }
         return GInstance;
     }
+
+    public static void clearGameInstance() {
+        GInstance = null;
+    }
 }
