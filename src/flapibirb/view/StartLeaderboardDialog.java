@@ -1,9 +1,8 @@
 package flapibirb.view;
 
-import flapibirb.controller.SoundManager;
-
 import javax.swing.*;
 import javax.swing.border.*;
+import javax.swing.event.*;
 import javax.swing.table.*;
 import java.awt.*;
 import java.awt.event.*;
@@ -26,6 +25,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     private JRadioButton birb3rb;
     private JRadioButton birb4rb;
     private JRadioButton birb5rb;
+    private JRadioButton birb6rb = new JRadioButton();
     private JButton playButton;
     private JLabel nameLabel;
     private JLabel birbChoiceLabel;
@@ -48,11 +48,13 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     private static final Color RANK_BRONZE_TEXT = new Color(166, 94, 46);
 
     // pnlMain bg & banner fields
-    private final Image backgroundImage =new ImageIcon("assets/images/city-bg.png").getImage();
-    private final Font bannerFont;
+    private final Image backgroundImage = loadBackgroundImage();
+    private Font bannerFont;
     private BufferedImage cachedBannerImg;
     private BufferedImage cachedBannerBirdImg;
 
+    // ButtonGroup so only one can be picked at a time
+    private ButtonGroup birbGroup;
     private boolean started = false;
     private boolean gameOverMode = false;
     private String gameOverPlayerName = "";
@@ -65,51 +67,34 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
 
     public StartLeaderboardDialog() {
         // load FlappyBirdy.ttf for the big top sign and PressStart2P-Regular.ttf for all UI text
-        bannerFont = loadCustomFont("assets/fonts/FlappyBirdy.ttf", 105f);
-        Font titleFont = loadCustomFont("assets/fonts/PressStart2P-Regular.ttf", 18f);
-        Font labelFont = loadCustomFont("assets/fonts/PressStart2P-Regular.ttf", 15f);
-        Font buttonFont = loadCustomFont("assets/fonts/PressStart2P-Regular.ttf", 16f);
-        Font inputFont = loadCustomFont("assets/fonts/PressStart2P-Regular.ttf", 13f);
-        Font tableHeaderFont = loadCustomFont("assets/fonts/PressStart2P-Regular.ttf", 12f);
-        Font tableBodyFont = loadCustomFont("assets/fonts/PressStart2P-Regular.ttf", 11f);
+        bannerFont = loadCustomFont("/FlappyBirdy.ttf", 105f);
+        Font titleFont = loadCustomFont("/PressStart2P-Regular.ttf", 18f);
+        Font labelFont = loadCustomFont("/PressStart2P-Regular.ttf", 15f);
+        Font buttonFont = loadCustomFont("/PressStart2P-Regular.ttf", 16f);
+        Font inputFont = loadCustomFont("/PressStart2P-Regular.ttf", 13f);
+        Font tableHeaderFont = loadCustomFont("/PressStart2P-Regular.ttf", 12f);
+        Font tableBodyFont = loadCustomFont("/PressStart2P-Regular.ttf", 11f);
 
         // pre-render the Flappy Birb logo image for the start screen
         cachedBannerImg = loadSmoothScaledImage("/flappyBirbLogo.png", 260, 106);
         cachedBannerBirdImg = null;
-        // pre-render the solid white "FlappyBirb" sign and bird sprite synchronously
-        cachedBannerImg = createSolidFlappyBanner("FLAPPYBIRB", bannerFont);
-        cachedBannerBirdImg = loadSyncScaledImage("assets/images/birds/flappy-icon.png", 68, 68);
 
         // initialize birbGroup ButtonGroup
-        // ButtonGroup so only one can be picked at a time
-        ButtonGroup birbGroup = new ButtonGroup();
+        birbGroup = new ButtonGroup();
         birbGroup.add(birb1rb);
         birbGroup.add(birb2rb);
         birbGroup.add(birb3rb);
         birbGroup.add(birb4rb);
         birbGroup.add(birb5rb);
+        birbGroup.add(birb6rb);
 
         // setup birb radio buttons with custom badge icons
-        setupBirbOption(
-                birb1rb,
-                "assets/images/birds/flappy-icon.png",
-                "assets/images/birds/flappy-icon.png");
-        setupBirbOption(
-                birb2rb,
-                "assets/images/birds/liyahkeet.png",
-                "assets/images/birds/liyahkeet.png");
-        setupBirbOption(
-                birb3rb,
-                "assets/images/birds/tjparrot.png",
-                "assets/images/birds/tjparrot.png");
-        setupBirbOption(
-                birb4rb,
-                "assets/images/birds/flappy-icon.png",
-                "assets/images/birds/flappy-icon.png");
-        setupBirbOption(
-                birb5rb,
-                "assets/images/birds/flappy-icon.png",
-                "assets/images/birds/flappy-icon.png");
+        setupBirbOption(birb1rb, "/birds/flappy-icon.png", "/birds/flappy-icon.png");
+        setupBirbOption(birb2rb, "/birds/liyahkeet.png", "/birds/liyahkeet.png");
+        setupBirbOption(birb3rb, "/birds/tjParrot.png", "/birds/tjParrot.png");
+        setupBirbOption(birb4rb, "/birds/flappy-icon.png", "/birds/flappy-icon.png");
+        setupBirbOption(birb5rb, "/birds/flappy-icon.png", "/birds/flappy-icon.png");
+        setupBirbOption(birb6rb, "/birds/zhinTella.png", "/birds/zhinTella.png");
 
         // default selection so a birb is always chosen
         birb1rb.setSelected(true);
@@ -118,8 +103,8 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         pnlMain.setBorder(new EmptyBorder(135, 40, 30, 40));
 
         // arrange startPnl and leaderboardPnl side-by-side with balanced proportions
-        startPnl.setPreferredSize(new Dimension(410, 460));
-        leaderboardPnl.setPreferredSize(new Dimension(480, 460));
+        startPnl.setPreferredSize(new Dimension(430, 460));
+        leaderboardPnl.setPreferredSize(new Dimension(470, 460));
         styleCreamCardPanel(startPnl, 16);
         styleCreamCardPanel(leaderboardPnl, 10);
 
@@ -153,23 +138,75 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
 
         tfName.setFont(inputFont);
         tfName.setForeground(BORDER_NAVY);
-        tfName.setBorder(BorderFactory.createCompoundBorder(
+        tfName.setBorder(BorderFactory.createEmptyBorder());
+        tfName.setOpaque(false);
+
+        Font counterFont = loadCustomFont("/PressStart2P-Regular.ttf", 10f);
+        JLabel charCountLbl = new JLabel("0/12", SwingConstants.RIGHT);
+        charCountLbl.setFont(counterFont);
+        charCountLbl.setForeground(new Color(110, 120, 145));
+        charCountLbl.setBorder(new EmptyBorder(0, 8, 0, 0));
+
+        JPanel nameInputPnl = new JPanel(new BorderLayout());
+        nameInputPnl.setBackground(Color.WHITE);
+        nameInputPnl.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(BORDER_NAVY, 2, true),
                 new EmptyBorder(10, 12, 10, 12)
         ));
+        nameInputPnl.add(tfName, BorderLayout.CENTER);
+        nameInputPnl.add(charCountLbl, BorderLayout.EAST);
+
+        final boolean[] updatingName = {false};
+        final boolean[] showingInvalidAlert = {false};
+        Runnable handleNameChange = () -> {
+            if (updatingName[0]) return;
+            String raw = tfName.getText();
+            String sanitized = raw.replaceAll("[^a-zA-Z0-9 _'-]", "");
+            boolean hasInvalidChar = !raw.equals(sanitized);
+            boolean tooLong = sanitized.length() > 12;
+            String finalText = tooLong ? sanitized.substring(0, 12) : sanitized;
+
+            if (hasInvalidChar || tooLong) {
+                updatingName[0] = true;
+                SwingUtilities.invokeLater(() -> {
+                    tfName.setText(finalText);
+                    int len = finalText.length();
+                    charCountLbl.setText(len + "/12");
+                    charCountLbl.setForeground(len >= 12 ? new Color(200, 50, 40) : new Color(110, 120, 145));
+                    updatingName[0] = false;
+                    if (hasInvalidChar && !showingInvalidAlert[0]) {
+                        showingInvalidAlert[0] = true;
+                        showThemedAlert(StartLeaderboardDialog.this, "Invalid Character",
+                                "Only letters, numbers, spaces, -, _, and ' are allowed!");
+                        showingInvalidAlert[0] = false;
+                        tfName.requestFocus();
+                    }
+                });
+            } else {
+                int len = raw.length();
+                charCountLbl.setText(len + "/12");
+                charCountLbl.setForeground(len >= 12 ? new Color(200, 50, 40) : new Color(110, 120, 145));
+            }
+        };
+        tfName.getDocument().addDocumentListener(new DocumentListener() {
+            @Override public void insertUpdate(DocumentEvent e) { handleNameChange.run(); }
+            @Override public void removeUpdate(DocumentEvent e) { handleNameChange.run(); }
+            @Override public void changedUpdate(DocumentEvent e) { handleNameChange.run(); }
+        });
 
         // style playButton as wide gold pill button with PressStart2P
         styleGoldRoundedButton(playButton, buttonFont, new Insets(14, 56, 14, 56));
 
         // placeholder characteristics for each birb: {Species, Speed, Gravity}
         String[][] birbStats = {
-                {"Justin Bieberb", "NORMAL", "NORMAL"},
-                {"Liyah Birb", "FAST", "LOW"},
-                {"Chonky Birb", "SLOW", "HIGH"},
-                {"Turbo Birb", "VERY FAST", "NORMAL"},
-                {"Feather Birb", "NORMAL", "VERY LOW"}
+                {"Jay SeratOwl", "NORMAL", "NORMAL"},
+                {"LiyahKeet", "FAST", "LOW"},
+                {"TjParrot", "SLOW", "HIGH"},
+                {"SparRhow", "VERY FAST", "NORMAL"},
+                {"DamiWren", "NORMAL", "VERY LOW"},
+                {"ZhinTella", "FAST", "HIGH"}
         };
-        JRadioButton[] birbButtons = {birb1rb, birb2rb, birb3rb, birb4rb, birb5rb};
+        JRadioButton[] birbButtons = {birb1rb, birb2rb, birb3rb, birb4rb, birb5rb, birb6rb};
 
         Font statFont = loadCustomFont("/PressStart2P-Regular.ttf", 11f);
         JLabel speciesValLbl = new JLabel(birbStats[0][0], SwingConstants.RIGHT);
@@ -212,8 +249,8 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
             statsPnl.add(statValues[r], stGbc);
         }
 
-        // arrange startPnl with birb row + characteristics + Start button
-        JPanel birbRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
+        // arrange startPnl with birb row + characteristics + Start button (GridLayout keeps all 6 on one row)
+        JPanel birbRow = new JPanel(new GridLayout(1, 6, 4, 0));
         birbRow.setOpaque(false);
         for (JRadioButton rb : birbButtons) {
             birbRow.add(rb);
@@ -236,7 +273,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         sPnlGbc.gridy = 1;
         sPnlGbc.fill = GridBagConstraints.HORIZONTAL;
         sPnlGbc.insets = new Insets(0, 16, 0, 16);
-        startPnl.add(tfName, sPnlGbc);
+        startPnl.add(nameInputPnl, sPnlGbc);
 
         // Flexible space between name input and birb chooser
         sPnlGbc.gridy = 2;
@@ -362,6 +399,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         birb3rb.setName("birb3rb");
         birb4rb.setName("birb4rb");
         birb5rb.setName("birb5rb");
+        birb6rb.setName("birb6rb");
         playButton.setName("playButton");
         nameLabel.setName("nameLabel");
         birbChoiceLabel.setName("birbChoiceLabel");
@@ -389,6 +427,10 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
             return gameOverPlayerName;
         }
         return tfName.getText().trim();
+    }
+
+    public void setPlayerName(String name) {
+        tfName.setText(name != null ? name.trim() : "");
     }
 
     public void setPlayButtonText(String text) {
@@ -430,11 +472,11 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         this.gameOverPlayerName = (playerName != null && !playerName.trim().isEmpty()) ? playerName.trim() : "Player";
         this.cachedBannerImg = createSolidFlappyBanner("Game Over", bannerFont);
 
-        Font sectionFont = loadCustomFont("assets/fonts/PressStart2P-Regular.ttf", 14f);
-        Font playerNameFont = loadCustomFont("assets/fonts/PressStart2P-Regular.ttf", 14f);
-        Font numberFont = loadCustomFont("assets/fonts/NumberFont.ttf", 40f);
-        Font newBadgeFont = loadCustomFont("assets/fonts/PressStart2P-Regular.ttf", 9f);
-        Font buttonFont = loadCustomFont("assets/fonts/PressStart2P-Regular.ttf", 15f);
+        Font sectionFont = loadCustomFont("/PressStart2P-Regular.ttf", 14f);
+        Font playerNameFont = loadCustomFont("/PressStart2P-Regular.ttf", 14f);
+        Font numberFont = loadCustomFont("/NumberFont.ttf", 40f);
+        Font newBadgeFont = loadCustomFont("/PressStart2P-Regular.ttf", 9f);
+        Font buttonFont = loadCustomFont("/PressStart2P-Regular.ttf", 15f);
         Color sectionAccent = new Color(220, 118, 66);
 
         startPnl.removeAll();
@@ -463,16 +505,16 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
 
         int rank = getRank(this.gameOverPlayerName, score);
         String medalPath;
-        int medalW = 64;
-        int medalH = 80;
+        int medalW = 88;
+        int medalH = 88;
 
-        if (rank == 1) medalPath = "assets/images/medals/gold-medal.png";
-        else if (rank == 2) medalPath = "assets/images/medals/silver-medal.png";
-        else if (rank == 3) medalPath = "assets/images/medals/bronze-medal.png";
-        else medalPath = "assets/images/medals/no-medal.png";
+        if (rank == 1) medalPath = "/medals/gold-medal.png";
+        else if (rank == 2) medalPath = "/medals/silver-medal.png";
+        else if (rank == 3) medalPath = "/medals/bronze-medal.png";
+        else medalPath = "/medals/no-medal.png";
 
-        ImageIcon medalIcon = new ImageIcon(loadSyncScaledImage(medalPath, medalW, medalH));
-        JLabel medalLabel = new JLabel(medalIcon);
+        BufferedImage medalImg = loadSyncScaledImage(medalPath, medalW, medalH);
+        JLabel medalLabel = (medalImg != null) ? new JLabel(new ImageIcon(medalImg)) : new JLabel();
         medalLabel.setPreferredSize(new Dimension(medalW, medalH));
 
         mGbc.gridy = 1;
@@ -563,30 +605,30 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         cardGbc.insets = new Insets(4, 10, 4, 10);
         startPnl.add(scoreCol, cardGbc);
 
-        // three matching rounded gold buttons below the card: "Play Again", podium Leaderboard, and "New Game"
-        Font gameOverBtnFont = loadCustomFont("/PressStart2P-Regular.ttf", 13f);
+        // three matching rounded gold buttons below the card: "Play Again", podium Leaderboard, and "Back to Menu"
+        Font gameOverBtnFont = loadCustomFont("/PressStart2P-Regular.ttf", 12f);
         playButton.setText("Play Again");
-        styleGoldRoundedButton(playButton, gameOverBtnFont, new Insets(14, 18, 14, 18));
+        styleGoldRoundedButton(playButton, gameOverBtnFont, new Insets(14, 16, 14, 16));
 
         JButton leaderboardBtn = new JButton(createPodiumIcon(26, 18));
         leaderboardBtn.setToolTipText("Leaderboard");
-        styleGoldRoundedButton(leaderboardBtn, gameOverBtnFont, new Insets(12, 18, 12, 18));
+        styleGoldRoundedButton(leaderboardBtn, gameOverBtnFont, new Insets(12, 16, 12, 16));
         leaderboardBtn.addActionListener(e -> showLeaderboardPopup(buttonFont));
 
-        JButton newGameBtn = new JButton("New Game");
-        styleGoldRoundedButton(newGameBtn, gameOverBtnFont, new Insets(14, 18, 14, 18));
-        newGameBtn.addActionListener(e -> {
+        JButton backToMenuBtn = new JButton("Back to Menu");
+        styleGoldRoundedButton(backToMenuBtn, gameOverBtnFont, new Insets(14, 16, 14, 16));
+        backToMenuBtn.addActionListener(e -> {
             dispose();
             if (onNewGameCallback != null) {
                 onNewGameCallback.run();
             }
         });
 
-        JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 14, 0));
+        JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 0));
         btnRow.setOpaque(false);
         btnRow.add(playButton);
         btnRow.add(leaderboardBtn);
-        btnRow.add(newGameBtn);
+        btnRow.add(backToMenuBtn);
 
         pnlMain.removeAll();
         pnlMain.setLayout(new GridBagLayout());
@@ -649,6 +691,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         if (birb3rb.isSelected()) return 3;
         if (birb4rb.isSelected()) return 4;
         if (birb5rb.isSelected()) return 5;
+        if (birb6rb.isSelected()) return 6;
         return 1;
     }
 
@@ -884,8 +927,8 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     }
 
     private void setupBirbOption(JRadioButton rb, String defaultPath, String selectedPath) {
-        BufferedImage defaultSprite = loadSyncScaledImage(defaultPath, 40, 40, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-        BufferedImage selectedSprite = loadSyncScaledImage(selectedPath, 40, 40, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        BufferedImage defaultSprite = loadSyncScaledImage(defaultPath, 40, 40);
+        BufferedImage selectedSprite = loadSyncScaledImage(selectedPath, 40, 40);
 
         rb.setText("");
         rb.setOpaque(false);
@@ -896,7 +939,6 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
 
         rb.setIcon(createBirbBadgeIcon(defaultSprite, false));
         rb.setSelectedIcon(createBirbBadgeIcon(selectedSprite != null ? selectedSprite : defaultSprite, true));
-        rb.addActionListener(e -> SoundManager.play("select"));
     }
 
     private Icon createBirbBadgeIcon(BufferedImage sprite, boolean selected) {
@@ -970,17 +1012,32 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         }
     }
 
+    private Image loadBackgroundImage() {
+        URL url = getClass().getResource("/blueBG.jpg");
+        if (url != null) {
+            return new ImageIcon(url).getImage();
+        }
+        File fallback = new File("assets/images/blueBG.jpg");
+        return fallback.exists() ? new ImageIcon(fallback.getPath()).getImage() : null;
+    }
+
     private static Font loadCustomFont(String path, float size) {
-        try (InputStream is = StartLeaderboardDialog.class.getResourceAsStream(path)) {
-            if (is == null) {
+        try {
+            InputStream stream = StartLeaderboardDialog.class.getResourceAsStream(path);
+            if (stream == null) {
+                File fallback = new File("assets/fonts" + path);
+                if (fallback.exists()) {
+                    stream = new FileInputStream(fallback);
+                }
+            }
+            if (stream == null) {
                 throw new FileNotFoundException(path + " not found");
             }
-            Font baseFont = Font.createFont(Font.TRUETYPE_FONT, is);
-    private Font loadCustomFont(String path, float size) {
-        try {
-            Font baseFont = Font.createFont(Font.TRUETYPE_FONT, new File(path));
-            GraphicsEnvironment.getLocalGraphicsEnvironment().registerFont(baseFont);
-            return baseFont.deriveFont(size);
+            try (InputStream is = stream) {
+                Font baseFont = Font.createFont(Font.TRUETYPE_FONT, is);
+                GraphicsEnvironment.getLocalGraphicsEnvironment().registerFont(baseFont);
+                return baseFont.deriveFont(size);
+            }
         } catch (Exception e) {
             System.err.println("Error loading font " + path + ": " + e.getMessage());
             return new Font("Monospaced", Font.BOLD, (int) size);
@@ -996,17 +1053,24 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     }
 
     private BufferedImage loadScaledImage(String path, int w, int h, Object interpolationHint) {
-    private BufferedImage loadSyncScaledImage(String path, int w, int h, Object interpolation) {
         try {
-            Image img = new ImageIcon(path).getImage();
+            Image img = null;
+            URL url = getClass().getResource(path);
+            if (url != null) {
+                img = new ImageIcon(url).getImage();
+            } else {
+                File fallback = new File("assets/images" + path);
+                if (fallback.exists()) {
+                    img = new ImageIcon(fallback.getPath()).getImage();
+                }
+            }
             if (img == null || img.getWidth(null) <= 0) {
-                throw new IllegalArgumentException("Failed to decode image: " + path);
+                throw new FileNotFoundException(path + " not found");
             }
 
             BufferedImage scaled = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
             Graphics2D g2 = scaled.createGraphics();
             g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, interpolationHint);
-            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, interpolation);
             g2.drawImage(img, 0, 0, w, h, null);
             g2.dispose();
             return scaled;
@@ -1017,11 +1081,6 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     }
 
     public static void styleGoldRoundedButton(JButton btn, Font font, Insets padding) {
-    private BufferedImage loadSyncScaledImage(String path, int w, int h) {
-        return loadSyncScaledImage(path, w, h, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-    }
-
-    private void styleGoldRoundedButton(JButton btn, Font font, Insets padding) {
         btn.setFont(font);
         btn.setBackground(GOLD_BTN);
         btn.setForeground(BORDER_NAVY);
@@ -1139,12 +1198,6 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
                         Font font = (bannerFont != null) ? bannerFont : new Font("Monospaced", Font.BOLD, 105);
                         cachedBannerImg = createSolidFlappyBanner("FlappyBirb", font);
                     }
-                    Font font = (bannerFont != null) ? bannerFont : new Font("Monospaced", Font.BOLD, 105);
-                    cachedBannerImg = createSolidFlappyBanner("FlappyBirb", font);
-                }
-
-                if (cachedBannerBirdImg == null) {
-                    cachedBannerBirdImg = loadSyncScaledImage("assets/images/birds/flappy-icon.png", 68, 68);
                 }
 
                 int startX = (getWidth() - cachedBannerImg.getWidth()) / 2;

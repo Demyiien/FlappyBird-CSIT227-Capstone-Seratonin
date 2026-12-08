@@ -15,7 +15,6 @@ public class GameInstance {
     public static StartLeaderboardDialog getInstanceOfSLD() {
         if (SLDInstance == null) {
             SLDInstance = new StartLeaderboardDialog();
-            SLDInstance.setModal(true);
         }
         return SLDInstance;
     }

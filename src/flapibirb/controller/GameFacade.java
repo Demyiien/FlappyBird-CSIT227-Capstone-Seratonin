@@ -15,43 +15,34 @@ public class GameFacade {
     private boolean gameEnded = false;
 
     public void startSession() {
-        // show start menu and launch game when player clicks Play
-        StartLeaderboardDialog dialog = new StartLeaderboardDialog();
-        dialog.setOnPlayCallback(() -> {
-            playerName = dialog.getPlayerName();
-            selectedBirb = dialog.getSelectedBirb();
+        startSession(null);
+    }
+
+    public void startSession(String initialPlayerName) {
         // preload sounds first so the bird-select sound is ready in the start dialog
         preloadSounds();
 
-        // show start menu using Liyah's Singleton and wait until player clicks Play or closes it
+        // show start menu using Liyah's Singleton and launch game when player clicks Play
         StartLeaderboardDialog dialog = GameInstance.getInstanceOfSLD();
-        dialog.setVisible(true);
-
-        if (!dialog.isStarted()) {
-            System.exit(0);
-            return;
+        if (initialPlayerName != null && !initialPlayerName.trim().isEmpty()) {
+            dialog.setPlayerName(initialPlayerName);
         }
+        dialog.setOnPlayCallback(() -> {
+            playerName = dialog.getPlayerName();
+            selectedBirb = dialog.getSelectedBirb();
 
-        playerName = dialog.getPlayerName();
-        selectedBirb = dialog.getSelectedBirb();
-
-            if (playerName.isEmpty() || selectedBirb < 1 || selectedBirb > 5) {
+            if (playerName.isEmpty() || selectedBirb < 1 || selectedBirb > 6) {
                 JOptionPane.showMessageDialog(null, "Please enter a valid name and pick a bird.");
                 return;
             }
 
             gameEnded = false;
-            preloadSounds();
-
-            game = new Game(playerName, selectedBirb, this);
+            game = GameInstance.getInstanceOfGame(playerName, selectedBirb, this);
             game.setVisible(true);
         });
         dialog.setVisible(true);
-        gameEnded = false;
-
-        // use Liyah's Singleton to get the single Game window instance
-        game = GameInstance.getInstanceOfGame(playerName, selectedBirb, this);
-        game.setVisible(true);
+        dialog.toFront();
+        dialog.requestFocus();
     }
 
     public void endSession(int score) {
@@ -88,9 +79,11 @@ public class GameFacade {
                 game.cleanupAndDispose();
                 game = null;
             }
-            startSession();
+            startSession(playerName);
         });
         dialog.setVisible(true);
+        dialog.toFront();
+        dialog.requestFocus();
     }
 
     public void preloadSounds() {
