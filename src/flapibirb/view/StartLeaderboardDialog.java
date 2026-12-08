@@ -66,17 +66,17 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
 
     public StartLeaderboardDialog() {
         // load FlappyBirdy.ttf for the big top sign and PressStart2P-Regular.ttf for all UI text
-        bannerFont = loadCustomFont("/FlappyBirdy.ttf", 105f);
-        Font titleFont = loadCustomFont("/PressStart2P-Regular.ttf", 18f);
-        Font labelFont = loadCustomFont("/PressStart2P-Regular.ttf", 15f);
-        Font buttonFont = loadCustomFont("/PressStart2P-Regular.ttf", 16f);
-        Font inputFont = loadCustomFont("/PressStart2P-Regular.ttf", 13f);
-        Font tableHeaderFont = loadCustomFont("/PressStart2P-Regular.ttf", 12f);
-        Font tableBodyFont = loadCustomFont("/PressStart2P-Regular.ttf", 11f);
+        bannerFont = loadCustomFont("assets/fonts/FlappyBirdy.ttf", 105f);
+        Font titleFont = loadCustomFont("assets/fonts/PressStart2P-Regular.ttf", 18f);
+        Font labelFont = loadCustomFont("assets/fonts/PressStart2P-Regular.ttf", 15f);
+        Font buttonFont = loadCustomFont("assets/fonts/PressStart2P-Regular.ttf", 16f);
+        Font inputFont = loadCustomFont("assets/fonts/PressStart2P-Regular.ttf", 13f);
+        Font tableHeaderFont = loadCustomFont("assets/fonts/PressStart2P-Regular.ttf", 12f);
+        Font tableBodyFont = loadCustomFont("assets/fonts/PressStart2P-Regular.ttf", 11f);
 
         // pre-render the solid white "FlappyBirb" sign and bird sprite synchronously
         cachedBannerImg = createSolidFlappyBanner("FLAPPYBIRB", bannerFont);
-        cachedBannerBirdImg = loadSyncScaledImage("/flappy-icon.png", 68, 68);
+        cachedBannerBirdImg = loadSyncScaledImage("assets/images/birds/flappy-icon.png", 68, 68);
 
         // initialize birbGroup ButtonGroup
         birbGroup = new ButtonGroup();
@@ -87,11 +87,26 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
         birbGroup.add(birb5rb);
 
         // setup birb radio buttons with custom badge icons
-        setupBirbOption(birb1rb, "/flappy-icon.png", "/liyahBird.png");
-        setupBirbOption(birb2rb, "/flappy-icon.png", "/liyahBird.png");
-        setupBirbOption(birb3rb, "/flappy-icon.png", "/liyahBird.png");
-        setupBirbOption(birb4rb, "/flappy-icon.png", "/liyahBird.png");
-        setupBirbOption(birb5rb, "/flappy-icon.png", "/liyahBird.png");
+        setupBirbOption(
+                birb1rb,
+                "assets/images/birds/flappy-icon.png",
+                "assets/images/birds/liyahBird.png");
+        setupBirbOption(
+                birb2rb,
+                "assets/images/birds/flappy-icon.png",
+                "assets/images/birds/liyahBird.png");
+        setupBirbOption(
+                birb3rb,
+                "assets/images/birds/flappy-icon.png",
+                "assets/images/birds/liyahBird.png");
+        setupBirbOption(
+                birb4rb,
+                "assets/images/birds/flappy-icon.png",
+                "assets/images/birds/liyahBird.png");
+        setupBirbOption(
+                birb5rb,
+                "assets/images/birds/flappy-icon.png",
+                "assets/images/birds/liyahBird.png");
 
         // default selection so a birb is always chosen
         birb1rb.setSelected(true);
@@ -265,11 +280,11 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
         this.gameOverPlayerName = (playerName != null && !playerName.trim().isEmpty()) ? playerName.trim() : "Player";
         this.cachedBannerImg = createSolidFlappyBanner("Game Over", bannerFont);
 
-        Font sectionFont = loadCustomFont("/PressStart2P-Regular.ttf", 14f);
-        Font playerNameFont = loadCustomFont("/PressStart2P-Regular.ttf", 14f);
-        Font numberFont = loadCustomFont("/NumberFont.ttf", 40f);
-        Font newBadgeFont = loadCustomFont("/PressStart2P-Regular.ttf", 9f);
-        Font buttonFont = loadCustomFont("/PressStart2P-Regular.ttf", 15f);
+        Font sectionFont = loadCustomFont("assets/fonts/PressStart2P-Regular.ttf", 14f);
+        Font playerNameFont = loadCustomFont("assets/fonts/PressStart2P-Regular.ttf", 14f);
+        Font numberFont = loadCustomFont("assets/fonts/NumberFont.ttf", 40f);
+        Font newBadgeFont = loadCustomFont("assets/fonts/PressStart2P-Regular.ttf", 9f);
+        Font buttonFont = loadCustomFont("assets/fonts/PressStart2P-Regular.ttf", 15f);
         Color sectionAccent = new Color(220, 118, 66);
 
         startPnl.removeAll();
@@ -301,10 +316,10 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
         int medalW = 64;
         int medalH = 80;
 
-        if (rank == 1) medalPath = "/gold-medal.png";
-        else if (rank == 2) medalPath = "/silver-medal.png";
-        else if (rank == 3) medalPath = "/bronze-medal.png";
-        else medalPath = "/no-medal.png";
+        if (rank == 1) medalPath = "assets/images/medals/gold-medal.png";
+        else if (rank == 2) medalPath = "assets/images/medals/silver-medal.png";
+        else if (rank == 3) medalPath = "assets/images/medals/bronze-medal.png";
+        else medalPath = "assets/images/medals/no-medal.png";
 
         ImageIcon medalIcon = new ImageIcon(loadSyncScaledImage(medalPath, medalW, medalH));
         JLabel medalLabel = new JLabel(medalIcon);
@@ -688,11 +703,8 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
     }
 
     private Font loadCustomFont(String path, float size) {
-        try (InputStream is = getClass().getResourceAsStream(path)) {
-            if (is == null) {
-                throw new FileNotFoundException(path + " not found");
-            }
-            Font baseFont = Font.createFont(Font.TRUETYPE_FONT, is);
+        try {
+            Font baseFont = Font.createFont(Font.TRUETYPE_FONT, new File(path));
             GraphicsEnvironment.getLocalGraphicsEnvironment().registerFont(baseFont);
             return baseFont.deriveFont(size);
         } catch (Exception e) {
@@ -703,12 +715,7 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
 
     private BufferedImage loadSyncScaledImage(String path, int w, int h) {
         try {
-            URL url = getClass().getResource(path);
-            if (url == null) {
-                throw new FileNotFoundException(path + " not found");
-            }
-
-            Image img = new ImageIcon(url).getImage();
+            Image img = new ImageIcon(path).getImage();
             if (img == null || img.getWidth(null) <= 0) {
                 throw new IllegalArgumentException("Failed to decode image: " + path);
             }
@@ -834,7 +841,7 @@ public class StartLeaderboardDialog extends JDialog implements ActionListener {
                 }
 
                 if (cachedBannerBirdImg == null) {
-                    cachedBannerBirdImg = loadSyncScaledImage("/flappy-icon.png", 68, 68);
+                    cachedBannerBirdImg = loadSyncScaledImage("assets/images/birds/flappy-icon.png", 68, 68);
                 }
 
                 int gap = 16;

@@ -52,7 +52,7 @@ public abstract class Bird implements GObject {
         this.gravity = DEFAULT_GRAVITY;
         this.cellSize = cellSize;
 
-        Image originalBird = new ImageIcon("assets/images/flappy-icon.png").getImage();
+        Image originalBird = new ImageIcon("assets/images/birds/flappy-icon.png").getImage();
         int rawW = originalBird.getWidth(null);
         int rawH = originalBird.getHeight(null);
 
@@ -174,10 +174,13 @@ public abstract class Bird implements GObject {
         SoundManager.play("hit");
         SoundManager.play("die");
         isAlive = false;
-        if (velocity <= 0) {
+        if (velocity >= 0) {
             velocity = JUMP_VELOCITY;
         }
         pos.y = Math.max(pos.y, -2);
+        if (pos.y == -2) {
+            velocity = 0;
+        }
         setRotationAngle(JUMP_UP_ANGLE);
     }
 

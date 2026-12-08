@@ -6,23 +6,25 @@ import javax.swing.*;
 import java.util.ArrayList;
 import java.util.Random;
 
-public class Building implements GameBackgroundObject {
+public class SkyObject implements GameBackgroundObject {
 
     private static final Random RANDOM = new Random();
 
-    // cached building sprites so we don't reload 6 PNGs from disk on every building spawn
+    // cached cloud sprites so we don't reload 6 PNGs from disk on every cloud spawn
     private static int cachedCellSize = -1;
     private final static String[] assets = {
-            "assets/images/bldg-2x2.png",
-            "assets/images/bldg-3x3.png",
-            "assets/images/bldg-2x3.png",
-            "assets/images/bldg-3x4.png",
+            "assets/images/sky_objects/cloud-1x1.png",
+            "assets/images/sky_objects/cloud-2x1.png",
+            "assets/images/sky_objects/cloud-3x2.png",
+            "assets/images/sky_objects/cloud-6x3.png",
+            "assets/images/sky_objects/cloud-9x3.png",
     };
     private final static int[][] dimensions = {
-            {2, 2},
-            {3, 3},
-            {2, 3},
-            {4, 4}
+            {1, 1},
+            {2, 1},
+            {3, 2},
+            {6, 3},
+            {9, 3}
     };
     private static final ArrayList<ImageIcon[][]> icons = new ArrayList<>();
 
@@ -31,22 +33,22 @@ public class Building implements GameBackgroundObject {
     private final int width;
     private final int height;
 
-    private final ImageIcon[][] buildingIcon;
+    private final ImageIcon[][] cloudIcon;
 
-    public Building(int startCol, int totalRows, int cellSize) {
+    public SkyObject(int startCol, int totalRows, int cellSize) {
         int type = RANDOM.nextInt(0, assets.length);
 
         ensureSpritesLoaded(cellSize);
 
         width = dimensions[type][0];
         height = dimensions[type][1];
-        buildingIcon = icons.get(type);
+        cloudIcon = icons.get(type);
 
         x = startCol;
-        y = totalRows-height;
+        y = RANDOM.nextInt(0, 10);
     }
 
-    // load and scale all 6 building slice sprites once per cell size
+    // load and scale all 6 cloud slice sprites once per cell size
     private static void ensureSpritesLoaded(int cellSize) {
         if (cachedCellSize == cellSize) {
             return;
@@ -67,10 +69,10 @@ public class Building implements GameBackgroundObject {
             return null;
         }
 
-        int buildingCol = c - x;
-        int buildingRow = r - y;
+        int cloudCol = c - x;
+        int cloudRow = r - y;
 
-        return buildingIcon[buildingRow][buildingCol];
+        return cloudIcon[cloudRow][cloudCol];
     }
 
     public int getCol() {
