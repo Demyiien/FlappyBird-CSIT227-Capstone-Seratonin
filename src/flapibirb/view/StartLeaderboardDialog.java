@@ -89,12 +89,12 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         birbGroup.add(birb6rb);
 
         // setup birb radio buttons with original 40x40 custom badge icons
-        setupBirbOption(birb1rb, "/birds/flappy-icon.png", "/birds/flappy-icon.png");
+        setupBirbOption(birb1rb, "/birds/seratowl.png", "/birds/seratowl.png");
         setupBirbOption(birb2rb, "/birds/liyahkeet.png", "/birds/liyahkeet.png");
-        setupBirbOption(birb3rb, "/birds/tjParrot.png", "/birds/tjParrot.png");
-        setupBirbOption(birb4rb, "/birds/flappy-icon.png", "/birds/flappy-icon.png");
-        setupBirbOption(birb5rb, "/birds/flappy-icon.png", "/birds/flappy-icon.png");
-        setupBirbOption(birb6rb, "/birds/zhinTella.png", "/birds/zhinTella.png");
+        setupBirbOption(birb3rb, "/birds/tjparrot.png", "/birds/tjparrot.png");
+        setupBirbOption(birb4rb, "/birds/sparrhow.png", "/birds/sparrhow.png");
+        setupBirbOption(birb5rb, "/birds/damiwren.png", "/birds/damiwren.png");
+        setupBirbOption(birb6rb, "/birds/zhitella.png", "/birds/zhitella.png");
 
         // default selection so a birb is always chosen
         birb1rb.setSelected(true);
@@ -199,12 +199,12 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
 
         // placeholder characteristics for each birb: {Species, Speed, Gravity}
         String[][] birbStats = {
-                {"Jay SeratOwl", "NORMAL", "NORMAL"},
-                {"LiyahKeet", "FAST", "LOW"},
-                {"TjParrot", "SLOW", "HIGH"},
-                {"SparRhow", "VERY FAST", "NORMAL"},
-                {"DamiWren", "NORMAL", "VERY LOW"},
-                {"ZhinTella", "FAST", "HIGH"}
+                {"Jay Seratowl", "NORMAL", "NORMAL"},
+                {"Liyahkeet", "FAST", "LOW"},
+                {"TJ Parrot", "SLOW", "HIGH"},
+                {"sparrhow", "VERY FAST", "NORMAL"},
+                {"damiwren", "NORMAL", "VERY LOW"},
+                {"zhitella", "FAST", "HIGH"}
         };
         JRadioButton[] birbButtons = {birb1rb, birb2rb, birb3rb, birb4rb, birb5rb, birb6rb};
 
@@ -928,8 +928,8 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
 
     // Original birb selection sizing (40x40 sprite inside 52x60 badge)
     private void setupBirbOption(JRadioButton rb, String defaultPath, String selectedPath) {
-        BufferedImage defaultSprite = loadSyncScaledImage(defaultPath, 40, 40);
-        BufferedImage selectedSprite = loadSyncScaledImage(selectedPath, 40, 40);
+        BufferedImage defaultSprite = loadSmoothScaledImage(defaultPath, 40, 40);
+        BufferedImage selectedSprite = loadSmoothScaledImage(selectedPath, 40, 40);
 
         rb.setText("");
         rb.setOpaque(false);
@@ -1050,7 +1050,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     }
 
     private BufferedImage loadSmoothScaledImage(String path, int w, int h) {
-        return loadScaledImage(path, w, h, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        return loadScaledImage(path, w, h, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
     }
 
     private BufferedImage loadScaledImage(String path, int w, int h, Object interpolationHint) {
