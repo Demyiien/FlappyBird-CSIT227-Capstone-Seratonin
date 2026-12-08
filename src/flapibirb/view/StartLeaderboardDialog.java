@@ -25,7 +25,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     private JRadioButton birb3rb;
     private JRadioButton birb4rb;
     private JRadioButton birb5rb;
-    private JRadioButton birb6rb = new JRadioButton();
+    private JRadioButton birb6rb;
     private JButton playButton;
     private JLabel nameLabel;
     private JLabel birbChoiceLabel;
@@ -88,7 +88,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         birbGroup.add(birb5rb);
         birbGroup.add(birb6rb);
 
-        // setup birb radio buttons with custom badge icons
+        // setup birb radio buttons with original 40x40 custom badge icons
         setupBirbOption(birb1rb, "/birds/flappy-icon.png", "/birds/flappy-icon.png");
         setupBirbOption(birb2rb, "/birds/liyahkeet.png", "/birds/liyahkeet.png");
         setupBirbOption(birb3rb, "/birds/tjParrot.png", "/birds/tjParrot.png");
@@ -282,7 +282,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         sPnlGbc.insets = new Insets(0, 0, 0, 0);
         startPnl.add(Box.createVerticalGlue(), sPnlGbc);
 
-        // Middle: Choose your Birb + 5 birb icons
+        // Middle: Choose your Birb + 6 birb icons
         sPnlGbc.gridy = 3;
         sPnlGbc.weighty = 0.0;
         sPnlGbc.fill = GridBagConstraints.NONE;
@@ -505,8 +505,8 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
 
         int rank = getRank(this.gameOverPlayerName, score);
         String medalPath;
-        int medalW = 88;
-        int medalH = 88;
+        int medalW = 64;
+        int medalH = 80;
 
         if (rank == 1) medalPath = "/medals/gold-medal.png";
         else if (rank == 2) medalPath = "/medals/silver-medal.png";
@@ -926,6 +926,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         }
     }
 
+    // Original birb selection sizing (40x40 sprite inside 52x60 badge)
     private void setupBirbOption(JRadioButton rb, String defaultPath, String selectedPath) {
         BufferedImage defaultSprite = loadSyncScaledImage(defaultPath, 40, 40);
         BufferedImage selectedSprite = loadSyncScaledImage(selectedPath, 40, 40);
@@ -1013,11 +1014,11 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     }
 
     private Image loadBackgroundImage() {
-        URL url = getClass().getResource("/blueBG.jpg");
+        URL url = getClass().getResource("/city-bg.png");
         if (url != null) {
             return new ImageIcon(url).getImage();
         }
-        File fallback = new File("assets/images/blueBG.jpg");
+        File fallback = new File("assets/images/sky_objects/city-bg.png");
         return fallback.exists() ? new ImageIcon(fallback.getPath()).getImage() : null;
     }
 
@@ -1193,7 +1194,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
                 }
 
                 if (cachedBannerImg == null) {
-                    cachedBannerImg = loadSmoothScaledImage("/flappyBirbLogo.png", 260, 106);
+                    cachedBannerImg = loadSmoothScaledImage("/flappy_birb.png", 260, 106);
                     if (cachedBannerImg == null) {
                         Font font = (bannerFont != null) ? bannerFont : new Font("Monospaced", Font.BOLD, 105);
                         cachedBannerImg = createSolidFlappyBanner("FlappyBirb", font);

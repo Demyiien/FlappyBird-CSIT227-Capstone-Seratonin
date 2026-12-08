@@ -54,7 +54,7 @@ public class Game extends JFrame {
         this.selectedBirb = selectedBirb;
         this.playerName = (playerName != null && !playerName.trim().isEmpty()) ? playerName.trim() : "Player";
         Rectangle usable = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
-        cellSize = Math.min(24, usable.width / cols / 6 * 6);
+        cellSize = 24;
 
         offset.x = Math.max(0, (double) usable.width / cellSize - cols);
         offset.y = Math.max(0, (double) usable.height / cellSize - gameRows);
@@ -190,9 +190,18 @@ public class Game extends JFrame {
 
     private void loadScoreFont() {
         try {
-            File fontFile = new File("assets/images/NumberFont.ttf");
+            File fontFile = new File("assets/fonts/NumberFont.ttf");
+            Font numberFont = null;
             if (fontFile.exists()) {
-                Font numberFont = Font.createFont(Font.TRUETYPE_FONT, fontFile);
+                numberFont = Font.createFont(Font.TRUETYPE_FONT, fontFile);
+            } else {
+                try (java.io.InputStream is = Game.class.getResourceAsStream("/NumberFont.ttf")) {
+                    if (is != null) {
+                        numberFont = Font.createFont(Font.TRUETYPE_FONT, is);
+                    }
+                }
+            }
+            if (numberFont != null) {
                 GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
                 ge.registerFont(numberFont);
             }
@@ -268,7 +277,7 @@ public class Game extends JFrame {
             addSkyObject(skyPos);
             skyPos += skyObjects.getLast().getWidth() + RANDOM.nextInt(5, 15);
         }
-        groundObjectOffset = groundPos - cols + 2;
+        groundObjectOffset = groundPos - cols;
         skyObjectOffset = skyPos - cols + 2;
     }
 
@@ -414,7 +423,10 @@ public class Game extends JFrame {
     }
 
     public void addGroundObject() {
-        groundObjects.add(new GroundObject(cols + 1 + getCameraX() + groundObjectOffset, gameRows, cellSize));
+        int spawnCol = groundObjects.isEmpty()
+                ? cols + getCameraX() + groundObjectOffset
+                : groundObjects.getLast().getCol() + groundObjects.getLast().getWidth();
+        groundObjects.add(new GroundObject(spawnCol, gameRows, cellSize));
     }
 
     public void addGroundObject(int x) {
