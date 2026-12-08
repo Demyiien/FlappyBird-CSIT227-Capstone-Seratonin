@@ -28,6 +28,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     private JRadioButton birb5rb;
     private JRadioButton birb6rb;
     private JButton playButton;
+    private ButtonGroup birbGroup;
     private JLabel nameLabel;
     private JLabel birbChoiceLabel;
     private JLabel leaderboardLabel;
@@ -57,6 +58,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     private static final Font pressStart14 = loadCustomFont("/PressStart2P-Regular.ttf", 14f);
     private static final Font pressStart9 = loadCustomFont("/PressStart2P-Regular.ttf", 9f);
     private static final Font number40 = loadCustomFont("/NumberFont.ttf", 40f);
+    private Font bannerFont;
 
     // bird information
     private static final String[][] birdInformation = {
@@ -71,6 +73,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     // pnlMain bg & banner fields
     private final Image backgroundImage = loadBackgroundImage();
     private BufferedImage cachedBannerImg;
+    private BufferedImage cachedBannerBirdImg;
 
     // ButtonGroup so only one can be picked at a time
     private boolean started = false;
@@ -262,15 +265,6 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         // style playButton as wide gold pill button with PressStart2P
         styleGoldRoundedButton(playButton, pressStart16, new Insets(14, 56, 14, 56));
 
-        // placeholder characteristics for each birb: {Species, Speed, Gravity}
-        String[][] birbStats = {
-                {"Jay Seratowl", "NORMAL", "NORMAL"},
-                {"LiyahKeet", "FAST", "LOW"},
-                {"TJ Parrot", "SLOW", "HIGH"},
-                {"sparrhow", "VERY FAST", "NORMAL"},
-                {"damiwren", "NORMAL", "VERY LOW"},
-                {"zhitella", "FAST", "HIGH"}
-        };
         JRadioButton[] birbButtons = {birb1rb, birb2rb, birb3rb, birb4rb, birb5rb, birb6rb};
 
         JLabel speciesValLbl = new JLabel(birdInformation[0][0], SwingConstants.RIGHT);
@@ -280,14 +274,10 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         for (int i = 0; i < birdButtons.length; i++) {
             final int idx = i;
             birbButtons[i].addActionListener(e -> {
-                speciesValLbl.setText(birbStats[idx][0]);
-                speedValLbl.setText(birbStats[idx][1]);
-                gravityValLbl.setText(birbStats[idx][2]);
-                lastSelectedBirbName = BIRB_NAMES[idx];
-            birdButtons[i].addActionListener(e -> {
                 speciesValLbl.setText(birdInformation[idx][0]);
                 speedValLbl.setText(birdInformation[idx][3].toUpperCase());
                 gravityValLbl.setText(birdInformation[idx][4].toUpperCase());
+                lastSelectedBirbName = BIRB_NAMES[idx];
             });
         }
 
@@ -426,8 +416,6 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
                 JLabel lbl = (JLabel) super.getTableCellRendererComponent(table, value, false, false, row, column);
                 lbl.setFont(tableBodyFont);
                 lbl.setBorder(null);
-                JLabel lbl = (JLabel) super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-                lbl.setFont(pressStart12);
 
                 Object rankVal = table.getValueAt(row, 0);
                 if (rankVal instanceof Integer) {
