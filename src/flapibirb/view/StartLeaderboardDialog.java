@@ -94,7 +94,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         setupBirbOption(birb3rb, "/birds/tjparrot.png", "/birds/tjparrot.png");
         setupBirbOption(birb4rb, "/birds/sparrhow.png", "/birds/sparrhow.png");
         setupBirbOption(birb5rb, "/birds/damiwren.png", "/birds/damiwren.png");
-        setupBirbOption(birb6rb, "/zhinTella.png", "/zhinTella.png");
+        setupBirbOption(birb6rb, "/zhitella.png", "/zhitella.png");
 
         // default selection so a birb is always chosen
         birb1rb.setSelected(true);
