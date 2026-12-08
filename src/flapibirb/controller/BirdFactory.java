@@ -26,9 +26,11 @@ public class BirdFactory {
                 break;
             case SPARRHOW:
                 bird = new BirdVelocityDecorator(bird, 1.3);
+                bird = new BirdSpriteDecorator(bird, "assets/images/birds/sparrhow.png");
                 break;
             case DAMIWREN:
                 bird = new BirdGravityDecorator(bird, 0.6);
+                bird = new BirdSpriteDecorator(bird, "assets/images/birds/damiwren.png");
                 break;
             case ZHINTELLA:
                 bird = new BirdVelocityDecorator(bird, 1.2);
@@ -36,6 +38,8 @@ public class BirdFactory {
                 bird = new BirdSpriteDecorator(bird, "assets/images/birds/zhinTella.png");
                 break;
             case JAY_SERATOWL:
+                bird = new BirdSpriteDecorator(bird, "assets/images/birds/seratowl.png");
+                break;
             default:
                 break;
         }
