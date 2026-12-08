@@ -15,27 +15,31 @@ public class BirdFactory {
 
         switch (type) {
             case LIYAHKEET:
-                bird = new BirdVelocityDecorator(bird, 1.2);
-                bird = new BirdGravityDecorator(bird, 0.8);
+                bird = new BirdVelocityDecorator(bird, 1.1);
+                bird = new BirdGravityDecorator(bird, 0.9);
                 bird = new BirdSpriteDecorator(bird, "assets/images/birds/liyahkeet.png");
                 break;
             case TJPARROT:
                 bird = new BirdVelocityDecorator(bird, 0.9);
-                bird = new BirdGravityDecorator(bird, 1.25);
+                bird = new BirdGravityDecorator(bird, 1.1);
                 bird = new BirdSpriteDecorator(bird, "assets/images/birds/tjParrot.png");
                 break;
             case SPARRHOW:
-                bird = new BirdVelocityDecorator(bird, 1.3);
+                bird = new BirdVelocityDecorator(bird, 1.2);
+                bird = new BirdSpriteDecorator(bird, "assets/images/birds/sparrhow.png");
                 break;
             case DAMIWREN:
-                bird = new BirdGravityDecorator(bird, 0.6);
+                bird = new BirdGravityDecorator(bird, 0.8);
+                bird = new BirdSpriteDecorator(bird, "assets/images/birds/damiwren.png");
                 break;
             case ZHINTELLA:
-                bird = new BirdVelocityDecorator(bird, 1.2);
-                bird = new BirdGravityDecorator(bird, 1.3);
-                bird = new BirdSpriteDecorator(bird, "assets/images/birds/zhinTella.png");
+                bird = new BirdVelocityDecorator(bird, 1.1);
+                bird = new BirdGravityDecorator(bird, 1.1);
+                bird = new BirdSpriteDecorator(bird, "assets/images/birds/zhitella.png");
                 break;
             case JAY_SERATOWL:
+                bird = new BirdSpriteDecorator(bird, "assets/images/birds/seratowl.png");
+                break;
             default:
                 break;
         }
