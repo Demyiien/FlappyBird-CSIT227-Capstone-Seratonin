@@ -1,13 +1,15 @@
 package flapibirb.model;
 
-import flapibirb.controller.GObject;
+import flapibirb.controller.BirdInterface;
 import flapibirb.controller.SoundManager;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 
-public abstract class Bird implements GObject {
+public class Bird implements BirdInterface {
+
+    private static final String DEFAULT_SPRITE = "assets/images/birds/flappy-icon.png";
 
     private Point pos;
     private final String name;
@@ -28,9 +30,9 @@ public abstract class Bird implements GObject {
     private static final double FALL_ROTATE_VEL_SCALE = 7.5;
 
     private final int cellSize;
-    private boolean canJump = true; // prevents holding the jump key to spam jump
+    private boolean canJump = true;
 
-    private final BufferedImage baseBirdImage;
+    private BufferedImage baseBirdImage;
     private double rotationAngle = 0.0;
     private int lastRenderedAngle = Integer.MIN_VALUE;
 
@@ -52,26 +54,45 @@ public abstract class Bird implements GObject {
         this.gravity = DEFAULT_GRAVITY;
         this.cellSize = cellSize;
 
-        Image originalBird = new ImageIcon("assets/images/birds/tjparrot.png").getImage();
-        int rawW = originalBird.getWidth(null);
-        int rawH = originalBird.getHeight(null);
-
-        if (rawW > 0 && rawH > 0) {
-            BufferedImage fullBird = new BufferedImage(rawW, rawH, BufferedImage.TYPE_INT_ARGB);
-            Graphics2D gRaw = fullBird.createGraphics();
-            gRaw.drawImage(originalBird, 0, 0, null);
-            gRaw.dispose();
-
-            // Trim top-left mark and top padding on the 377x376 sprite so rotation pivots around the bird center
-            baseBirdImage = fullBird;
-        } else {
-            baseBirdImage = new BufferedImage(2 * cellSize, 2 * cellSize, BufferedImage.TYPE_INT_ARGB);
-        }
+        BufferedImage loaded = loadSprite(DEFAULT_SPRITE);
+        this.baseBirdImage = (loaded != null)
+                ? loaded
+                : new BufferedImage(2 * cellSize, 2 * cellSize, BufferedImage.TYPE_INT_ARGB);
 
         updateRotatedIcons(0.0);
     }
 
-    // Rotate the bird sprite within the 2x2 cell canvas and re-slice the 4 quadrant icons
+    private BufferedImage loadSprite(String path) {
+        Image original = new ImageIcon(path).getImage();
+        int rawW = original.getWidth(null);
+        int rawH = original.getHeight(null);
+        if (rawW <= 0 || rawH <= 0) {
+            return null;
+        }
+
+        BufferedImage full = new BufferedImage(rawW, rawH, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D gRaw = full.createGraphics();
+        gRaw.drawImage(original, 0, 0, null);
+        gRaw.dispose();
+
+        if (rawW == 377 && rawH == 376) {
+            return full.getSubimage(1, 71, 376, 282);
+        }
+        return full;
+    }
+
+    @Override
+    public void setSprite(String imagePath) {
+        BufferedImage loaded = loadSprite(imagePath);
+        if (loaded == null) {
+            System.err.println("can't load sprite: " + imagePath);
+            return;
+        }
+        baseBirdImage = loaded;
+        lastRenderedAngle = Integer.MIN_VALUE;
+        updateRotatedIcons(rotationAngle);
+    }
+
     private void updateRotatedIcons(double angleDegrees) {
         int quantized = (int) Math.round(angleDegrees);
         if (quantized == lastRenderedAngle) {
@@ -101,22 +122,19 @@ public abstract class Bird implements GObject {
         lowerRightIcon = new ImageIcon(rotated.getSubimage(cellSize, cellSize, cellSize, cellSize));
     }
 
-    // Apply instant upward flap impulse and tilt nose up
-    public void jump() {
+    @Override
+    public boolean jump() {
         if (!isAlive || !canJump) {
-            return;
+            return false;
         }
         SoundManager.play("fly");
         canJump = false;
         velocity = JUMP_VELOCITY;
         setRotationAngle(JUMP_UP_ANGLE);
+        return true;
     }
 
-    public void jump(JTable table) {
-        jump();
-    }
-
-    // Advance parabolic vertical velocity/position and pitch nose down smoothly while falling
+    @Override
     public void updatePhysics(int totalRows) {
         if (!isAlive) {
             return;
@@ -138,7 +156,8 @@ public abstract class Bird implements GObject {
             setRotationAngle(rotationAngle + rotateStep);
         }
     }
-    // lets the bird arc up and fall to the floor, returning true when it lands
+
+    @Override
     public boolean updateDeathFall(int rows) {
         velocity = Math.min(MAX_FALL_VELOCITY, velocity + gravity);
         pos.y += velocity;
@@ -160,11 +179,13 @@ public abstract class Bird implements GObject {
         return false;
     }
 
+    @Override
     public void setRotationAngle(double angleDegrees) {
         rotationAngle = Math.clamp(angleDegrees, JUMP_UP_ANGLE, MAX_FALL_ANGLE);
         updateRotatedIcons(rotationAngle);
     }
 
+    @Override
     public double getRotationAngle() {
         return rotationAngle;
     }
@@ -184,20 +205,22 @@ public abstract class Bird implements GObject {
         setRotationAngle(JUMP_UP_ANGLE);
     }
 
+    @Override
     public boolean isFlying() {
         return velocity < 0.0;
     }
 
-    // Re-enable jumping only after the player releases the jump key
+    @Override
     public void releaseJump() {
         canJump = true;
     }
 
-    // Returns the matching quadrant icon if the given cell Point is part of the 2x2 bird
+    @Override
     public ImageIcon getIconAt(Point cellPos) {
         return getIconAt((int) cellPos.y, (int) cellPos.x);
     }
 
+    @Override
     public ImageIcon getIconAt(int r, int c) {
         int birdRow = (int) Math.round(pos.y);
         int birdCol = (int) pos.x;
@@ -214,66 +237,82 @@ public abstract class Bird implements GObject {
         return null;
     }
 
-    public int getRow() {
-        return (int) Math.round(pos.y);
-    }
-
-    public void setRow(int row) {
-        pos.y = row;
-    }
-
-    public int getCol() {
-        return (int) pos.x;
-    }
-
-    public void setCol(int col) {
-        pos.x = col;
-    }
-
-    public Point getPos() {
-        return pos;
-    }
-
+    @Override
     public Pipe.ObjectStatus getStatus() {
         return status;
     }
 
+    @Override
     public void setStatus(Pipe.ObjectStatus s) {
         status = s;
     }
 
+    @Override
+    public int getRow() {
+        return (int) Math.round(pos.y);
+    }
+
+    @Override
+    public void setRow(int row) {
+        pos.y = row;
+    }
+
+    @Override
+    public int getCol() {
+        return (int) pos.x;
+    }
+
+    @Override
+    public void setCol(int col) {
+        pos.x = col;
+    }
+
+    @Override
+    public Point getPos() {
+        return pos;
+    }
+
+    @Override
     public void setPos(Point pos) {
         this.pos = pos;
     }
 
+    @Override
     public String getName() {
         return name;
     }
 
+    @Override
     public int getScore() {
         return score;
     }
 
+    @Override
     public void setScore(int score) {
         this.score = score;
     }
 
+    @Override
     public boolean isAlive() {
         return isAlive;
     }
 
+    @Override
     public double getVelocity() {
         return velocity;
     }
 
+    @Override
     public void setVelocity(double velocity) {
         this.velocity = velocity;
     }
 
+    @Override
     public double getGravity() {
         return gravity;
     }
 
+    @Override
     public void setGravity(double gravity) {
         this.gravity = gravity;
     }
