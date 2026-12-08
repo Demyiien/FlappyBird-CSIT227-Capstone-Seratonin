@@ -378,6 +378,7 @@ public class Game extends JFrame {
         dialog.setOnNewGameCallback(() -> {
             setVisible(false);
             StartLeaderboardDialog startFrame = new StartLeaderboardDialog();
+            startFrame.setPlayerName(playerName);
             startFrame.setOnPlayCallback(() -> {
                 resetGame(startFrame.getPlayerName());
                 setVisible(true);
