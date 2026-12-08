@@ -388,7 +388,7 @@ public class Game extends JFrame {
         int previousBest = StartLeaderboardDialog.getBestScore(playerName);
         boolean isNewBest = finalScore > previousBest;
         int bestScore = Math.max(previousBest, finalScore);
-        StartLeaderboardDialog.writeScore(playerName, finalScore);
+        StartLeaderboardDialog.writeScore(playerName, finalScore, selectedBirb);
 
         StartLeaderboardDialog dialog = new StartLeaderboardDialog();
         dialog.setGameOverMode(playerName, finalScore, bestScore, isNewBest);
