@@ -75,6 +75,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     // ButtonGroup so only one can be picked at a time
     private boolean started = false;
     private boolean gameOverMode = false;
+    private JDialog gameOverDialog;
     private String gameOverPlayerName = "";
     private Runnable onPlayCallback;
     private Runnable onNewGameCallback;
@@ -83,8 +84,67 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     private static final String leaderboardFile = "leaderboard.txt";
     private static final int maxEntries = 100;
 
+    private static final String[] BIRB_NAMES = {
+            "Jay Seratowl",
+            "LiyahKeet",
+            "TJ Parrot",
+            "SparRhow",
+            "DamiWren",
+            "ZhiTella"
+    };
+
+    private static final String[] BIRB_PATHS = {
+            "/birds/seratowl.png",
+            "/birds/liyahkeet.png",
+            "/birds/tjparrot.png",
+            "/birds/sparrhow.png",
+            "/birds/damiwren.png",
+            "/birds/zhitella.png"
+    };
+
+    private static String lastSelectedBirbName = BIRB_NAMES[0];
+    private final Map<String, ImageIcon> birbTableIcons = new HashMap<>();
+
     public StartLeaderboardDialog() {
         // load FlappyBirdy.ttf for the big top sign and PressStart2P-Regular.ttf for all UI text
+        bannerFont = loadCustomFont("/FlappyBirdy.ttf", 105f);
+        Font titleFont = loadCustomFont("/PressStart2P-Regular.ttf", 18f);
+        Font labelFont = loadCustomFont("/PressStart2P-Regular.ttf", 15f);
+        Font buttonFont = loadCustomFont("/PressStart2P-Regular.ttf", 16f);
+        Font inputFont = loadCustomFont("/PressStart2P-Regular.ttf", 13f);
+        Font tableHeaderFont = loadCustomFont("/PressStart2P-Regular.ttf", 11f);
+        Font tableBodyFont = loadCustomFont("/PressStart2P-Regular.ttf", 11f);
+
+        // pre-render the Flappy Birb logo image for the start screen
+        cachedBannerImg = loadSmoothScaledImage("/flappyBirbLogo.png", 260, 106);
+        cachedBannerBirdImg = null;
+
+        // pre-cache 24x24 sprites for the leaderboard Birb column
+        for (int i = 0; i < BIRB_NAMES.length; i++) {
+            BufferedImage img = loadSmoothScaledImage(BIRB_PATHS[i], 24, 24);
+            if (img != null) {
+                ImageIcon icon = new ImageIcon(img);
+                birbTableIcons.put(BIRB_NAMES[i].toLowerCase(), icon);
+                birbTableIcons.put(String.valueOf(i + 1), icon);
+            }
+        }
+
+        // initialize birbGroup ButtonGroup
+        birbGroup = new ButtonGroup();
+        birbGroup.add(birb1rb);
+        birbGroup.add(birb2rb);
+        birbGroup.add(birb3rb);
+        birbGroup.add(birb4rb);
+        birbGroup.add(birb5rb);
+        birbGroup.add(birb6rb);
+
+        // setup birb radio buttons with original 40x40 custom badge icons
+        setupBirbOption(birb1rb, BIRB_PATHS[0], BIRB_PATHS[0]);
+        setupBirbOption(birb2rb, BIRB_PATHS[1], BIRB_PATHS[1]);
+        setupBirbOption(birb3rb, BIRB_PATHS[2], BIRB_PATHS[2]);
+        setupBirbOption(birb4rb, BIRB_PATHS[3], BIRB_PATHS[3]);
+        setupBirbOption(birb5rb, BIRB_PATHS[4], BIRB_PATHS[4]);
+        setupBirbOption(birb6rb, BIRB_PATHS[5], BIRB_PATHS[5]);
 
         // pre-render the Flappy Birb logo image for the start screen
         cachedBannerImg = loadSmoothScaledImage("/flappy-birb.png", 260, 106);
@@ -110,7 +170,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
 
         // arrange startPnl and leaderboardPnl side-by-side with balanced proportions
         startPnl.setPreferredSize(new Dimension(430, 460));
-        leaderboardPnl.setPreferredSize(new Dimension(470, 460));
+        leaderboardPnl.setPreferredSize(new Dimension(490, 460));
         styleCreamCardPanel(startPnl, 16);
         styleCreamCardPanel(leaderboardPnl, 10);
 
@@ -203,6 +263,15 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         styleGoldRoundedButton(playButton, pressStart16, new Insets(14, 56, 14, 56));
 
         // placeholder characteristics for each birb: {Species, Speed, Gravity}
+        String[][] birbStats = {
+                {"Jay Seratowl", "NORMAL", "NORMAL"},
+                {"LiyahKeet", "FAST", "LOW"},
+                {"TJ Parrot", "SLOW", "HIGH"},
+                {"sparrhow", "VERY FAST", "NORMAL"},
+                {"damiwren", "NORMAL", "VERY LOW"},
+                {"zhitella", "FAST", "HIGH"}
+        };
+        JRadioButton[] birbButtons = {birb1rb, birb2rb, birb3rb, birb4rb, birb5rb, birb6rb};
 
         JLabel speciesValLbl = new JLabel(birdInformation[0][0], SwingConstants.RIGHT);
         JLabel speedValLbl = new JLabel(birdInformation[0][3].toUpperCase(), SwingConstants.RIGHT);
@@ -210,6 +279,11 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
 
         for (int i = 0; i < birdButtons.length; i++) {
             final int idx = i;
+            birbButtons[i].addActionListener(e -> {
+                speciesValLbl.setText(birbStats[idx][0]);
+                speedValLbl.setText(birbStats[idx][1]);
+                gravityValLbl.setText(birbStats[idx][2]);
+                lastSelectedBirbName = BIRB_NAMES[idx];
             birdButtons[i].addActionListener(e -> {
                 speciesValLbl.setText(birdInformation[idx][0]);
                 speedValLbl.setText(birdInformation[idx][3].toUpperCase());
@@ -316,8 +390,8 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         sPnlGbc.insets = new Insets(0, 0, 12, 0);
         startPnl.add(playButton, sPnlGbc);
 
-        // leaderboard table setup (Rank, Name, Score — all centered)
-        DefaultTableModel model = new DefaultTableModel(new String[]{"Rank", "Name", "Score"}, 0) {
+        // leaderboard table setup (Rank, Birb, Name, Score — non-selectable and non-focusable)
+        DefaultTableModel model = new DefaultTableModel(new String[]{"Rank", "Birb", "Name", "Score"}, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
@@ -333,6 +407,10 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         leaderboardTbl.setForeground(BORDER_NAVY);
         leaderboardTbl.setBackground(ROW_ODD);
         leaderboardTbl.setFillsViewportHeight(true);
+        leaderboardTbl.setRowSelectionAllowed(false);
+        leaderboardTbl.setColumnSelectionAllowed(false);
+        leaderboardTbl.setCellSelectionEnabled(false);
+        leaderboardTbl.setFocusable(false);
 
         JTableHeader header = leaderboardTbl.getTableHeader();
         header.setBackground(TBL_HEADER_BG);
@@ -345,6 +423,9 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
             @Override
             public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
                                                            boolean hasFocus, int row, int column) {
+                JLabel lbl = (JLabel) super.getTableCellRendererComponent(table, value, false, false, row, column);
+                lbl.setFont(tableBodyFont);
+                lbl.setBorder(null);
                 JLabel lbl = (JLabel) super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
                 lbl.setFont(pressStart12);
 
@@ -364,6 +445,14 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
                     lbl.setForeground(BORDER_NAVY);
                 }
 
+                if (value instanceof ImageIcon) {
+                    lbl.setIcon((ImageIcon) value);
+                    lbl.setText("");
+                } else {
+                    lbl.setIcon(null);
+                    lbl.setText(value != null ? value.toString() : "");
+                }
+
                 lbl.setBackground(row % 2 == 0 ? ROW_EVEN : ROW_ODD);
                 lbl.setHorizontalAlignment(SwingConstants.CENTER);
                 return lbl;
@@ -373,6 +462,10 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         for (int i = 0; i < leaderboardTbl.getColumnCount(); i++) {
             leaderboardTbl.getColumnModel().getColumn(i).setCellRenderer(cellRenderer);
         }
+        leaderboardTbl.getColumnModel().getColumn(0).setPreferredWidth(70);
+        leaderboardTbl.getColumnModel().getColumn(1).setPreferredWidth(68);
+        leaderboardTbl.getColumnModel().getColumn(2).setPreferredWidth(185);
+        leaderboardTbl.getColumnModel().getColumn(3).setPreferredWidth(95);
 
         // stretch the 10 rows dynamically to fill 100% of the scroll pane height
         SwingUtilities.invokeLater(() -> {
@@ -417,6 +510,28 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         setLocationRelativeTo(null);
     }
 
+    public static String getBirbName(int birbIndex) {
+        if (birbIndex >= 1 && birbIndex <= BIRB_NAMES.length) {
+            return BIRB_NAMES[birbIndex - 1];
+        }
+        return BIRB_NAMES[0];
+    }
+
+    public String getSelectedBirbName() {
+        return getBirbName(getSelectedBirb());
+    }
+
+    private ImageIcon getBirbIconByName(String birbName) {
+        if (birbName != null) {
+            String key = birbName.trim().toLowerCase();
+            ImageIcon icon = birbTableIcons.get(key);
+            if (icon != null) {
+                return icon;
+            }
+        }
+        return birbTableIcons.get(BIRB_NAMES[0].toLowerCase());
+    }
+
     public String getPlayerName() {
         if (gameOverMode) {
             return gameOverPlayerName;
@@ -457,7 +572,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         return best;
     }
 
-    // switches the dialog to a clean Game Over layout with uniform 88x88 medals and aligned top/bottom edges
+    // switches the dialog to a JDialog Game Over window with uniform 64x80 medals and aligned top/bottom edges
     public void setGameOverMode(String playerName, int score, int bestScore, boolean isNewBest) {
         this.gameOverMode = true;
         this.gameOverPlayerName = (playerName != null && !playerName.trim().isEmpty()) ? playerName.trim() : "Player";
@@ -633,14 +748,50 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
 
         pnlMain.revalidate();
         pnlMain.repaint();
-        pack();
-        setLocationRelativeTo(null);
+
+        if (gameOverDialog != null) {
+            gameOverDialog.dispose();
+        }
+        gameOverDialog = new JDialog((Frame) null, "Game Over", false);
+        gameOverDialog.setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+        gameOverDialog.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                showExitConfirmation(gameOverDialog);
+            }
+        });
+        gameOverDialog.setContentPane(pnlMain);
+        gameOverDialog.setResizable(false);
+        gameOverDialog.pack();
+        gameOverDialog.setLocationRelativeTo(null);
+    }
+
+    @Override
+    public void setVisible(boolean visible) {
+        if (gameOverMode && gameOverDialog != null) {
+            gameOverDialog.setVisible(visible);
+        } else {
+            if (visible) {
+                loadTop10();
+            }
+            super.setVisible(visible);
+        }
+    }
+
+    @Override
+    public void dispose() {
+        if (gameOverDialog != null) {
+            gameOverDialog.dispose();
+            gameOverDialog = null;
+        }
+        super.dispose();
     }
 
     private void showLeaderboardPopup() {
         loadTop10();
 
-        JDialog lbDialog = new JDialog(this, "Leaderboard", true);
+        Window owner = (gameOverMode && gameOverDialog != null) ? gameOverDialog : this;
+        JDialog lbDialog = new JDialog(owner, "Leaderboard", Dialog.ModalityType.APPLICATION_MODAL);
         JPanel wrapper = new JPanel(new BorderLayout(0, 16)) {
             @Override
             protected void paintComponent(Graphics g) {
@@ -652,7 +803,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         };
         wrapper.setBorder(new EmptyBorder(24, 28, 24, 28));
 
-        leaderboardPnl.setPreferredSize(new Dimension(500, 420));
+        leaderboardPnl.setPreferredSize(new Dimension(520, 420));
         wrapper.add(leaderboardPnl, BorderLayout.CENTER);
 
         JButton backBtn = new JButton("Back");
@@ -666,7 +817,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
 
         lbDialog.setContentPane(wrapper);
         lbDialog.pack();
-        lbDialog.setLocationRelativeTo(this);
+        lbDialog.setLocationRelativeTo(owner);
         lbDialog.setVisible(true);
     }
 
@@ -695,20 +846,20 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     /**
      * Shows a confirmation dialog asking "Are you sure you want to exit?" with Exit and Cancel buttons.
      */
-    public static void showExitConfirmation(JFrame parent) {
+    public static void showExitConfirmation(Window parent) {
         showThemedDialog(parent, "Leave Game", "Are you sure you want to exit?", "Exit", () -> System.exit(0), "Cancel");
     }
 
     /**
      * Shows a themed alert dialog with a single "OK" button.
      */
-    private static void showThemedAlert(JFrame parent, String title, String message) {
+    private static void showThemedAlert(Window parent, String title, String message) {
         showThemedDialog(parent, title, message, "OK", null, null);
     }
 
-    private static void showThemedDialog(JFrame parent, String title, String message,
+    private static void showThemedDialog(Window parent, String title, String message,
                                          String primaryText, Runnable onPrimary, String secondaryText) {
-        JDialog dialog = new JDialog(parent, title, true);
+        JDialog dialog = new JDialog(parent, title, Dialog.ModalityType.APPLICATION_MODAL);
         dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
 
         JPanel card = new JPanel(new BorderLayout(0, 20));
@@ -803,23 +954,36 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     }
 
     public static void writeScore(String playerName, int score) {
+        writeScore(playerName, score, lastSelectedBirbName);
+    }
+
+    public static void writeScore(String playerName, int score, int selectedBirb) {
+        writeScore(playerName, score, getBirbName(selectedBirb));
+    }
+
+    public static void writeScore(String playerName, int score, String birbName) {
         String cleanName = playerName.trim().replace(",", " ").replace(":", " ");
+        String cleanBirb = (birbName != null && !birbName.trim().isEmpty())
+                ? birbName.trim().replace(",", " ").replace(":", " ")
+                : lastSelectedBirbName;
+
         List<String[]> entries = readAllFromFile();
 
         boolean updated = false;
         for (String[] entry : entries) {
             if (entry[0].equalsIgnoreCase(cleanName)) {
                 int existingScore = Integer.parseInt(entry[1]);
-                if (score > existingScore) {
+                if (score >= existingScore) {
                     entry[1] = String.valueOf(score);
                 }
+                entry[2] = cleanBirb;
                 updated = true;
                 break;
             }
         }
 
         if (!updated) {
-            entries.add(new String[]{cleanName, String.valueOf(score)});
+            entries.add(new String[]{cleanName, String.valueOf(score), cleanBirb});
         }
 
         // sorts scores descending
@@ -835,7 +999,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
             bw.newLine();
             bw.newLine();
             for (String[] entry : entries) {
-                bw.write(entry[0] + ": " + entry[1]);
+                bw.write("Player Name: " + entry[0] + ", Score: " + entry[1] + ", Birb: " + entry[2]);
                 bw.newLine();
             }
         } catch (IOException e) {
@@ -843,7 +1007,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         }
     }
 
-    // file reading with column-count and NumberFormatException guards
+    // file reading supporting "Player Name: ..., Score: ..., Birb: ..." and legacy formats
     private static List<String[]> readAllFromFile() {
         List<String[]> entries = new ArrayList<>();
         File file = new File(leaderboardFile);
@@ -855,19 +1019,42 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
             String line;
             while ((line = br.readLine()) != null) {
                 line = line.trim();
-                if (line.isEmpty()) continue;
+                if (line.isEmpty() || line.equalsIgnoreCase("Leaderboard")) continue;
 
-                // supports both comma-separated (2, 3, or 4 columns) and legacy "Name: Score" lines
-                String[] parts = line.contains(",") ? line.split(",") : line.split(":");
-                if (parts.length < 2) continue;
+                String name = "";
+                String scoreStr = "";
+                String birb = BIRB_NAMES[0];
 
-                String name = parts[0].trim();
-                String scoreStr = parts[1].trim();
+                if (line.startsWith("Player Name:") || line.startsWith("PlayerName:")) {
+                    String[] parts = line.split(",");
+                    for (String part : parts) {
+                        String[] kv = part.split(":", 2);
+                        if (kv.length < 2) continue;
+                        String key = kv[0].trim();
+                        String val = kv[1].trim();
+                        if (key.equalsIgnoreCase("Player Name") || key.equalsIgnoreCase("PlayerName")) {
+                            name = val;
+                        } else if (key.equalsIgnoreCase("Score")) {
+                            scoreStr = val;
+                        } else if (key.equalsIgnoreCase("Birb")) {
+                            birb = val;
+                        }
+                    }
+                } else {
+                    String[] parts = line.contains(",") ? line.split(",") : line.split(":");
+                    if (parts.length < 2) continue;
+                    name = parts[0].trim();
+                    scoreStr = parts[1].trim();
+                    if (parts.length >= 3 && !parts[2].trim().isEmpty()) {
+                        birb = parts[2].trim();
+                    }
+                }
+
                 if (name.isEmpty()) continue;
 
                 try {
                     int parsedScore = Integer.parseInt(scoreStr);
-                    entries.add(new String[]{name, String.valueOf(parsedScore)});
+                    entries.add(new String[]{name, String.valueOf(parsedScore), birb});
                 } catch (NumberFormatException ignored) {
                     // skip header lines or malformed rows safely
                 }
@@ -879,11 +1066,11 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         return entries;
     }
 
-    // reads top 10
-    private void loadTop10() {
+    // reads top 10 with Rank, Birb sprite icon, Name, and Score
+    public void loadTop10() {
         File file = new File(leaderboardFile);
         if (!file.exists()) {
-            writeScore("Alliyah", 20);
+            writeScore("alliyah", 20, "LiyahKeet");
         }
         DefaultTableModel model = (DefaultTableModel) leaderboardTbl.getModel();
         model.setRowCount(0);
@@ -893,12 +1080,13 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
             if (i < all.size()) {
                 try {
                     int score = Integer.parseInt(all.get(i)[1]);
-                    model.addRow(new Object[]{i + 1, all.get(i)[0], score});
+                    ImageIcon birbIcon = getBirbIconByName(all.get(i)[2]);
+                    model.addRow(new Object[]{i + 1, birbIcon, all.get(i)[0], score});
                 } catch (NumberFormatException e) {
-                    model.addRow(new Object[]{"", "", ""});
+                    model.addRow(new Object[]{"", "", "", ""});
                 }
             } else {
-                model.addRow(new Object[]{"", "", ""});
+                model.addRow(new Object[]{"", "", "", ""});
             }
         }
 
@@ -1157,6 +1345,9 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
                 return;
             }
 
+            if (!gameOverMode) {
+                lastSelectedBirbName = getSelectedBirbName();
+            }
             started = true;
             loadTop10();
             dispose();
