@@ -1,6 +1,5 @@
 package flapibirb.view;
 
-import flapibirb.controller.GameBackgroundObject;
 import flapibirb.controller.GameFacade;
 import flapibirb.controller.GameTime;
 import flapibirb.controller.SoundManager;
@@ -19,6 +18,7 @@ import java.awt.event.KeyEvent;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Random;
 
 public class Game extends JFrame {
 
@@ -36,7 +36,10 @@ public class Game extends JFrame {
     private String playerName;
     private BirdType birdType;
     private final ArrayList<Pipe> pipes = new ArrayList<>();
-    private final ArrayList<GameBackgroundObject> backgroundObjects = new ArrayList<>();
+    private final ArrayList<SkyObject> skyObjects = new ArrayList<>();
+    private final ArrayList<GroundObject> groundObjects = new ArrayList<>();
+    private int groundObjectOffset;
+    private int skyObjectOffset;
     private final Point cameraPos = new Point(0, 0);
 
     private final Scoreboard scoreboard = new Scoreboard();
@@ -45,6 +48,8 @@ public class Game extends JFrame {
     private final GameFacade facade;
     private final int selectedBirb;
     private KeyEventDispatcher keyDispatcher;
+
+    private static final Random RANDOM = new Random();
 
     public Game() {
         this("Player", 1, null);
@@ -56,14 +61,14 @@ public class Game extends JFrame {
         this.playerName = (playerName != null && !playerName.trim().isEmpty()) ? playerName.trim() : "Player";
 
         Rectangle usable = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
-        cellSize = Math.min(24, usable.width / cols / 6 * 6);
+        cellSize = Math.clamp(Math.min(usable.width / cols, (usable.height - 40) / gameRows), 8, 24);
 
-        birdType = BirdType.fromChoice(selectedBirb); //convert int choice to BirdType
+        birdType = BirdType.fromChoice(selectedBirb);
 
         offset.x = Math.max(0, (double) usable.width / cellSize - cols);
         offset.y = Math.max(0, (double) usable.height / cellSize - gameRows);
 
-        cols += (int) offset.x;
+        cols += (int) offset.x + 2;
         tableRows = gameRows + (int) offset.y;
 
         cameraPos.x = -offset.x / 2;
@@ -72,11 +77,20 @@ public class Game extends JFrame {
         loadScoreFont();
 
         // Initialize the bird (using Point(x=col, y=row)) and game table
-        bird = BirdFactory.create(birdType, playerName, new Point(8, 14), cellSize);
+        bird = BirdFactory.create(birdType, this.playerName, new Point(8, 14), cellSize);
         initializeTable();
+        initializeBackground();
 
         setTitle("Flappy Birb");
         setContentPane(mainPanel);
+        setMinimumSize(new Dimension(1600, 300));
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosing(java.awt.event.WindowEvent e) {
+                StartLeaderboardDialog.showExitConfirmation(Game.this);
+            }
+        });
         setOpacity(1);
         setBackground(new Color(136, 214, 255));
         setMinimumSize(new Dimension(64 * cellSize, gameRows * cellSize));
@@ -114,7 +128,14 @@ public class Game extends JFrame {
                 }
 
                 // layer order: BGPhoto (mainPanel) -> Pipe -> Bird
-                for (GameBackgroundObject object : backgroundObjects) {
+                for (SkyObject object : skyObjects) {
+                    ImageIcon icon = object.getIconAt(worldRow, worldCol);
+                    if (icon != null) {
+                        layers.add(icon);
+                        break;
+                    }
+                }
+                for (GroundObject object : groundObjects) {
                     ImageIcon icon = object.getIconAt(worldRow, worldCol);
                     if (icon != null) {
                         layers.add(icon);
@@ -178,9 +199,18 @@ public class Game extends JFrame {
 
     private void loadScoreFont() {
         try {
-            File fontFile = new File("assets/images/NumberFont.ttf");
+            File fontFile = new File("assets/fonts/NumberFont.ttf");
+            Font numberFont = null;
             if (fontFile.exists()) {
-                Font numberFont = Font.createFont(Font.TRUETYPE_FONT, fontFile);
+                numberFont = Font.createFont(Font.TRUETYPE_FONT, fontFile);
+            } else {
+                try (java.io.InputStream is = Game.class.getResourceAsStream("/NumberFont.ttf")) {
+                    if (is != null) {
+                        numberFont = Font.createFont(Font.TRUETYPE_FONT, is);
+                    }
+                }
+            }
+            if (numberFont != null) {
                 GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
                 ge.registerFont(numberFont);
             }
@@ -192,8 +222,8 @@ public class Game extends JFrame {
     public void initializeTable() {
         mainPanel = new JPanel(new GridBagLayout()) {
             @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
+            protected void paintChildren(Graphics g) {
+                super.paintChildren(g);
 
                 // Draw score overlay at top-center with shadow for readability
                 g.setFont(new Font("Flappy Bird", Font.PLAIN, 82));
@@ -245,6 +275,21 @@ public class Game extends JFrame {
         mainPanel.add(gameTable, new GridBagConstraints());
     }
 
+    public void initializeBackground() {
+        int groundPos = (int) -offset.x;
+        int skyPos = (int) -offset.x;
+        while (groundPos < cols) {
+            addGroundObject(groundPos);
+            groundPos += groundObjects.getLast().getWidth();
+        }
+        while (skyPos < cols) {
+            addSkyObject(skyPos);
+            skyPos += skyObjects.getLast().getWidth() + RANDOM.nextInt(5, 15);
+        }
+        groundObjectOffset = groundPos - cols;
+        skyObjectOffset = skyPos - cols + 2;
+    }
+
     public JPanel getMainPanel() {
         return mainPanel;
     }
@@ -290,9 +335,11 @@ public class Game extends JFrame {
     }
 
     public void handleObjects() {
-        System.out.printf("%d %d%n", pipes.size(), backgroundObjects.size());
         pipes.removeIf(pipe -> pipe.getCol() - getCameraX() <= -pipe.getWidth());
-        backgroundObjects.removeIf(
+        groundObjects.removeIf(
+                object -> object.getCol() - getCameraX() <= -object.getWidth()
+        );
+        skyObjects.removeIf(
                 object -> object.getCol() - getCameraX() <= -object.getWidth()
         );
     }
@@ -345,15 +392,19 @@ public class Game extends JFrame {
 
         StartLeaderboardDialog dialog = new StartLeaderboardDialog();
         dialog.setGameOverMode(playerName, finalScore, bestScore, isNewBest);
-        dialog.setModal(true);
+        dialog.setOnPlayCallback(() -> resetGame(dialog.getPlayerName()));
+        dialog.setOnNewGameCallback(() -> {
+            setVisible(false);
+            StartLeaderboardDialog startFrame = new StartLeaderboardDialog();
+            startFrame.setPlayerName(playerName);
+            startFrame.setOnPlayCallback(() -> {
+                birdType = BirdType.fromChoice(startFrame.getSelectedBirb());
+                resetGame(startFrame.getPlayerName());
+                setVisible(true);
+            });
+            startFrame.setVisible(true);
+        });
         dialog.setVisible(true);
-
-        if (dialog.isStarted()) {
-            resetGame(dialog.getPlayerName());
-        } else {
-            cleanupAndDispose();
-            System.exit(0);
-        }
     }
 
     public void resetGame(String newPlayerName) {
@@ -363,14 +414,16 @@ public class Game extends JFrame {
 
     private void resetGame() {
         gameOverShown = false;
-        bird = BirdFactory.create(birdType, playerName, new Point(8, 14), cellSize); // new birb
+        bird = BirdFactory.create(birdType, playerName, new Point(8, 14), cellSize);
         pipes.clear();
-        backgroundObjects.clear();
+        skyObjects.clear();
+        groundObjects.clear();
         cameraPos.x = -offset.x/2;
         gameTime.resetGameTime();
         scoreboard.reset();
         gameTime.reset();
         mainPanel.repaint();
+        initializeBackground();
         toFront();
         requestFocus();
     }
@@ -379,12 +432,31 @@ public class Game extends JFrame {
         pipes.add(new Pipe(cols + 1 + getCameraX(), gameRows, cellSize));
     }
 
-    public void addBuilding() {
-        backgroundObjects.add(new Building(cols + 1 + getCameraX(), gameRows, cellSize));
+    public void addGroundObject() {
+        int spawnCol = groundObjects.isEmpty()
+                ? cols + getCameraX() + groundObjectOffset
+                : groundObjects.getLast().getCol() + groundObjects.getLast().getWidth();
+        groundObjects.add(new GroundObject(spawnCol, gameRows, cellSize));
     }
 
-    public void addCloud() {
-        backgroundObjects.add(new Cloud(cols + 1 + getCameraX(), gameRows, cellSize));
+    public void addGroundObject(int x) {
+        groundObjects.add(new GroundObject(x, gameRows, cellSize));
+    }
+
+    public ArrayList<GroundObject> getGroundObjects() {
+        return groundObjects;
+    }
+
+    public void addSkyObject() {
+        skyObjects.add(new SkyObject(cols + 1 + getCameraX() + skyObjectOffset, gameRows, cellSize));
+    }
+
+    public void addSkyObject(int x) {
+        skyObjects.add(new SkyObject(x, gameRows, cellSize));
+    }
+
+    public ArrayList<SkyObject> getSkyObjects() {
+        return skyObjects;
     }
 
     public static void main(String[] args) {

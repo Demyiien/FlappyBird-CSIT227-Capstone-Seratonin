@@ -12,8 +12,8 @@ public class Ground implements GameBackgroundObject {
 
     private static int cachedCellSize = -1;
     private final static String[] assets = {
-            "assets/images/ground-top.png",
-            "assets/images/ground-bottom.png"
+            "assets/images/ground/ground-top.png",
+            "assets/images/ground/ground-bottom.png"
     };
 
     private static final ArrayList<ImageIcon> icons = new ArrayList<>();

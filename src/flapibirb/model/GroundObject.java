@@ -6,21 +6,37 @@ import javax.swing.*;
 import java.util.ArrayList;
 import java.util.Random;
 
-public class Cloud implements GameBackgroundObject {
+public class GroundObject implements GameBackgroundObject {
 
     private static final Random RANDOM = new Random();
 
-    // cached cloud sprites so we don't reload 6 PNGs from disk on every cloud spawn
+    // cached building sprites so we don't reload 6 PNGs from disk on every building spawn
     private static int cachedCellSize = -1;
     private final static String[] assets = {
-            "assets/images/cloud-1x1.png",
-            "assets/images/cloud-2x1.png",
-            "assets/images/cloud-3x2.png"
+            "assets/images/ground_objects/bldg-5x6.png",
+            "assets/images/ground_objects/bldg-5x8.png",
+            "assets/images/ground_objects/bldg-6x10.png",
+            "assets/images/ground_objects/bldg-6x8.png",
+            "assets/images/ground_objects/bldg-9x10.png",
+            "assets/images/ground_objects/bush-6x3.png",
+            "assets/images/ground_objects/bush-6x3-2.png",
+            "assets/images/ground_objects/bridge-10x4.png",
+            "assets/images/ground_objects/plains-10x2.png",
+            "assets/images/ground_objects/park-10x2.png",
+            "assets/images/ground_objects/mountain-10x6.png",
     };
     private final static int[][] dimensions = {
-            {1, 1},
-            {2, 1},
-            {3, 2}
+            {5, 6},
+            {5, 8},
+            {6, 10},
+            {6, 8},
+            {9, 10},
+            {6, 3},
+            {6, 3},
+            {10, 4},
+            {10, 2},
+            {10, 2},
+            {10, 6},
     };
     private static final ArrayList<ImageIcon[][]> icons = new ArrayList<>();
 
@@ -29,22 +45,22 @@ public class Cloud implements GameBackgroundObject {
     private final int width;
     private final int height;
 
-    private final ImageIcon[][] cloudIcon;
+    private final ImageIcon[][] buildingIcon;
 
-    public Cloud(int startCol, int totalRows, int cellSize) {
+    public GroundObject(int startCol, int totalRows, int cellSize) {
         int type = RANDOM.nextInt(0, assets.length);
 
         ensureSpritesLoaded(cellSize);
 
         width = dimensions[type][0];
         height = dimensions[type][1];
-        cloudIcon = icons.get(type);
+        buildingIcon = icons.get(type);
 
         x = startCol;
-        y = RANDOM.nextInt(2, 15);
+        y = totalRows-height;
     }
 
-    // load and scale all 6 cloud slice sprites once per cell size
+    // load and scale all 6 building slice sprites once per cell size
     private static void ensureSpritesLoaded(int cellSize) {
         if (cachedCellSize == cellSize) {
             return;
@@ -65,10 +81,10 @@ public class Cloud implements GameBackgroundObject {
             return null;
         }
 
-        int cloudCol = c - x;
-        int cloudRow = r - y;
+        int buildingCol = c - x;
+        int buildingRow = r - y;
 
-        return cloudIcon[cloudRow][cloudCol];
+        return buildingIcon[buildingRow][buildingCol];
     }
 
     public int getCol() {

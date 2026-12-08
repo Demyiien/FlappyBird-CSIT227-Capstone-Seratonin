@@ -15,31 +15,34 @@ public class GameFacade {
     private boolean gameEnded = false;
 
     public void startSession() {
+        startSession(null);
+    }
+
+    public void startSession(String initialPlayerName) {
         // preload sounds first so the bird-select sound is ready in the start dialog
         preloadSounds();
 
-        // show start menu using Liyah's Singleton and wait until player clicks Play or closes it
+        // show start menu using Liyah's Singleton and launch game when player clicks Play
         StartLeaderboardDialog dialog = GameInstance.getInstanceOfSLD();
+        if (initialPlayerName != null && !initialPlayerName.trim().isEmpty()) {
+            dialog.setPlayerName(initialPlayerName);
+        }
+        dialog.setOnPlayCallback(() -> {
+            playerName = dialog.getPlayerName();
+            selectedBirb = dialog.getSelectedBirb();
+
+            if (playerName.isEmpty() || selectedBirb < 1 || selectedBirb > 6) {
+                JOptionPane.showMessageDialog(null, "Please enter a valid name and pick a bird.");
+                return;
+            }
+
+            gameEnded = false;
+            game = GameInstance.getInstanceOfGame(playerName, selectedBirb, this);
+            game.setVisible(true);
+        });
         dialog.setVisible(true);
-
-        if (!dialog.isStarted()) {
-            System.exit(0);
-            return;
-        }
-
-        playerName = dialog.getPlayerName();
-        selectedBirb = dialog.getSelectedBirb();
-
-        if (playerName.isEmpty() || selectedBirb < 1 || selectedBirb > 5) {
-            JOptionPane.showMessageDialog(null, "Please enter a valid name and pick a bird.");
-            return;
-        }
-
-        gameEnded = false;
-
-        // use Liyah's Singleton to get the single Game window instance
-        game = GameInstance.getInstanceOfGame(playerName, selectedBirb, this);
-        game.setVisible(true);
+        dialog.toFront();
+        dialog.requestFocus();
     }
 
     public void endSession(int score) {
@@ -62,20 +65,26 @@ public class GameFacade {
         int bestScore = Math.max(previousBest, score);
         StartLeaderboardDialog.writeScore(playerName, score);
 
+        // open Game Over frame with medal, Play Again, Leaderboard, and New Game buttons
         // open a fresh Game Over dialog (keeps the Start singleton untouched)
         StartLeaderboardDialog dialog = new StartLeaderboardDialog();
         dialog.setGameOverMode(playerName, score, bestScore, isNewBest);
-        dialog.setModal(true);
-        dialog.setVisible(true);
-
-        if (dialog.isStarted()) {
+        dialog.setOnPlayCallback(() -> {
             playerName = dialog.getPlayerName();
             gameEnded = false;
             game.resetGame(playerName);
-        } else {
-            game.cleanupAndDispose();
-            System.exit(0);
-        }
+        });
+        dialog.setOnNewGameCallback(() -> {
+            if (game != null) {
+                game.cleanupAndDispose();
+                game = null;
+            }
+            GameInstance.clearGameInstance();
+            startSession(playerName);
+        });
+        dialog.setVisible(true);
+        dialog.toFront();
+        dialog.requestFocus();
     }
 
     public void preloadSounds() {

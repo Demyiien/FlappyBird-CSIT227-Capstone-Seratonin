@@ -15,7 +15,6 @@ public class GameInstance {
     public static StartLeaderboardDialog getInstanceOfSLD() {
         if (SLDInstance == null) {
             SLDInstance = new StartLeaderboardDialog();
-            SLDInstance.setModal(true);
         }
         return SLDInstance;
     }
@@ -32,5 +31,9 @@ public class GameInstance {
             GInstance = new Game(playerName, selectedBirb, facade);
         }
         return GInstance;
+    }
+
+    public static void clearGameInstance() {
+        GInstance = null;
     }
 }

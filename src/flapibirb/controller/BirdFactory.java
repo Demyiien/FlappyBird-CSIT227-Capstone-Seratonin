@@ -1,13 +1,12 @@
 package flapibirb.controller;
 
-import flapibirb.controller.decorator.*;
+import flapibirb.controller.decorator.BirdGravityDecorator;
+import flapibirb.controller.decorator.BirdSpriteDecorator;
+import flapibirb.controller.decorator.BirdVelocityDecorator;
 import flapibirb.model.Bird;
 import flapibirb.model.Point;
 
 public class BirdFactory {
-
-    // where the values are actually modified
-    // since we're operating on a multiplier system, 1 = no change
 
     private BirdFactory() {}
 
@@ -15,25 +14,32 @@ public class BirdFactory {
         BirdInterface bird = new Bird(name, startPos, cellSize);
 
         switch (type) {
-            case JOSH:   // slightly heavier
-                bird = new BirdGravityDecorator(bird, 1.5);
+            case LIYAHKEET:
+                bird = new BirdVelocityDecorator(bird, 1.2);
+                bird = new BirdGravityDecorator(bird, 0.8);
+                bird = new BirdSpriteDecorator(bird, "assets/images/birds/liyahkeet.png");
                 break;
-            case TJ:  // lighter
-                bird = new BirdGravityDecorator(bird, 0.6);
-                bird = new BirdSpriteDecorator(bird, "assets/images/tjParrot.png");
-                break;
-            case DOM:  // higher jumps, slightly heavy
-                bird = new BirdVelocityDecorator(bird, 1.25);
+            case TJPARROT:
+                bird = new BirdVelocityDecorator(bird, 0.9);
                 bird = new BirdGravityDecorator(bird, 1.25);
+                bird = new BirdSpriteDecorator(bird, "assets/images/birds/tjParrot.png");
                 break;
-            case TRIN:  // higher jumps
+            case SPARRHOW:
                 bird = new BirdVelocityDecorator(bird, 1.3);
                 break;
-            case ALLIYAH:
+            case DAMIWREN:
+                bird = new BirdGravityDecorator(bird, 0.6);
+                break;
+            case ZHINTELLA:
+                bird = new BirdVelocityDecorator(bird, 1.2);
+                bird = new BirdGravityDecorator(bird, 1.3);
+                bird = new BirdSpriteDecorator(bird, "assets/images/birds/zhinTella.png");
+                break;
+            case JAY_SERATOWL:
             default:
-                bird = new BirdSpriteDecorator(bird, "assets/images/liyahBird.png");
-                break; // normal flappy bird
+                break;
         }
+
         return bird;
     }
 }

@@ -1,11 +1,18 @@
 package flapibirb.controller;
 
 public enum BirdType {
-        ALLIYAH, JOSH, TJ, DOM, TRIN;
+    JAY_SERATOWL,
+    LIYAHKEET,
+    TJPARROT,
+    SPARRHOW,
+    DAMIWREN,
+    ZHINTELLA;
 
-    // 1-5 from StartLeaderboardDialog.getSelectedBirb()
     public static BirdType fromChoice(int choice) {
         BirdType[] all = values();
-        return (choice >= 1 && choice <= all.length) ? all[choice - 1] : ALLIYAH;
+        if (choice >= 1 && choice <= all.length) {
+            return all[choice - 1];
+        }
+        return JAY_SERATOWL;
     }
 }
