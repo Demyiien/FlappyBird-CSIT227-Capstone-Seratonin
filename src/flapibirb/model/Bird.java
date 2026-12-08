@@ -52,7 +52,7 @@ public abstract class Bird implements GObject {
         this.gravity = DEFAULT_GRAVITY;
         this.cellSize = cellSize;
 
-        Image originalBird = new ImageIcon("assets/images/flappy-icon.png").getImage();
+        Image originalBird = new ImageIcon("assets/images/birds/flappy-icon.png").getImage();
         int rawW = originalBird.getWidth(null);
         int rawH = originalBird.getHeight(null);
 
