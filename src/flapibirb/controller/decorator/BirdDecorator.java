@@ -5,9 +5,6 @@ import flapibirb.model.Pipe;
 import flapibirb.model.Point;
 import javax.swing.*;
 
-// Abstract base of bird decors. The functions are here so that children decorators
-// don't have to rewrite the unrelated methods, and only override the ones unique to their purpose
-
 public abstract class BirdDecorator implements BirdInterface {
 
     protected final BirdInterface bird;
