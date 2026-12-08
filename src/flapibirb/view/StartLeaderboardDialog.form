@@ -149,4 +149,14 @@
       </grid>
     </children>
   </grid>
+  <buttonGroups>
+    <group name="birdOptions">
+      <member id="5a540"/>
+      <member id="b46bd"/>
+      <member id="fa4bd"/>
+      <member id="3fe30"/>
+      <member id="a25d2"/>
+      <member id="76c5d"/>
+    </group>
+  </buttonGroups>
 </form>
