@@ -196,8 +196,8 @@ public class Game extends JFrame {
     public void initializeTable() {
         mainPanel = new JPanel(new GridBagLayout()) {
             @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
+            protected void paintChildren(Graphics g) {
+                super.paintChildren(g);
 
                 // Draw score overlay at top-center with shadow for readability
                 g.setFont(new Font("Flappy Bird", Font.PLAIN, 82));
