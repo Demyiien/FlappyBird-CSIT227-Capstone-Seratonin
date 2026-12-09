@@ -114,10 +114,10 @@ StartFrame *-- GameInstance
 Game *-- GameInstance
 GameFacade <.. GameInstance
 Game <.. GameTime
-SoundManage <.. Game
-SoundManage <.. GameTime
-SoundManage <.. GameFacade
-SoundManage <.. Bird
+SoundManager <.. Game
+SoundManager <.. GameTime
+SoundManager <.. GameFacade
+SoundManager <.. Bird
 
 namespace controller.decorator {
     class BirdDecorator {
