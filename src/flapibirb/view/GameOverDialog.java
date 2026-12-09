@@ -7,57 +7,65 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
 
+// Dialog displayed when the birb dies, showing Medal, Score, Best, and action buttons
 public class GameOverDialog extends JDialog {
 
     private Runnable onPlayCallback;
     private Runnable onBackToMenuCallback;
 
+    // Builds the Game Over UI with the player's medal, score, best score, and 3 buttons
     public GameOverDialog(String playerName, int score, int bestScore, boolean isNewBest) {
         super((Frame) null, "Game Over", false);
 
         String cleanPlayerName = (playerName != null && !playerName.trim().isEmpty()) ? playerName.trim() : "Player";
-        Image backgroundImage = StartFrame.loadBackgroundImage();
-        BufferedImage bannerImg = StartFrame.createSolidFlappyBanner("Game Over", StartFrame.flappyBirby105);
+        Image bgImage = StartFrame.loadBackgroundImage();
+        BufferedImage imgBanner = StartFrame.createSolidFlappyBanner("Game Over", StartFrame.flappyBirby105);
 
+        // Main background panel with city backdrop and "Game Over" top banner
         JPanel pnlMain = new JPanel(new GridBagLayout()) {
+            // Paints the city backdrop and centers the "Game Over" banner near the top
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
-                if (backgroundImage != null) {
-                    g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
+                if (bgImage != null) {
+                    g.drawImage(bgImage, 0, 0, getWidth(), getHeight(), this);
                 }
-                if (bannerImg != null) {
-                    int startX = (getWidth() - bannerImg.getWidth()) / 2;
-                    g.drawImage(bannerImg, startX, 12, null);
+                if (imgBanner != null) {
+                    int startX = (getWidth() - imgBanner.getWidth()) / 2;
+                    g.drawImage(imgBanner, startX, 12, null);
                 }
             }
         };
         pnlMain.setBorder(new EmptyBorder(130, 50, 35, 50));
 
-        JPanel cardPanel = new JPanel(new GridBagLayout());
-        cardPanel.setPreferredSize(new Dimension(500, 270));
-        StartFrame.styleCreamCardPanel(cardPanel, 16, backgroundImage, pnlMain);
+        // Rounded cream summary card holding MEDAL (left) and SCORE/BEST (right)
+        JPanel pnlCard = new JPanel(new GridBagLayout());
+        pnlCard.setPreferredSize(new Dimension(500, 270));
+        StartFrame.styleCreamCardPanel(pnlCard, 16, bgImage, pnlMain);
 
-        GridBagConstraints cardGbc = new GridBagConstraints();
-        cardGbc.gridy = 0;
-        cardGbc.fill = GridBagConstraints.BOTH;
-        cardGbc.weighty = 1.0;
+        // Shared GridBagConstraints for the 3 columns inside pnlCard
+        GridBagConstraints gbcCard = new GridBagConstraints();
+        gbcCard.gridy = 0;
+        gbcCard.fill = GridBagConstraints.BOTH;
+        gbcCard.weighty = 1.0;
 
-        // Left column: MEDAL header + medal sprite + player name
-        JPanel medalCol = new JPanel(new GridBagLayout());
-        medalCol.setOpaque(false);
-        medalCol.setPreferredSize(new Dimension(210, 200));
-        GridBagConstraints mGbc = new GridBagConstraints();
-        mGbc.gridx = 0;
-        mGbc.anchor = GridBagConstraints.CENTER;
+        // Left column container holding MEDAL, the medal image, and player name
+        JPanel pnlMedalCol = new JPanel(new GridBagLayout());
+        pnlMedalCol.setOpaque(false);
+        pnlMedalCol.setPreferredSize(new Dimension(210, 200));
+        GridBagConstraints gbcMedal = new GridBagConstraints();
+        gbcMedal.gridx = 0;
+        gbcMedal.anchor = GridBagConstraints.CENTER;
 
-        JLabel medalTitleLbl = new JLabel("MEDAL", SwingConstants.CENTER);
-        medalTitleLbl.setFont(StartFrame.pressStart14);
-        medalTitleLbl.setForeground(StartFrame.SECTION_ORANGE);
-        mGbc.gridy = 0;
-        mGbc.insets = new Insets(2, 0, 10, 0);
-        medalCol.add(medalTitleLbl, mGbc);
+        // "MEDAL" section header at the top of the left column
+        JLabel lblMedalTitle = new JLabel("MEDAL", SwingConstants.CENTER);
+        lblMedalTitle.setFont(StartFrame.pressStart14);
+        lblMedalTitle.setForeground(StartFrame.sectionOrange);
+        gbcMedal.gridy = 0;
+        gbcMedal.insets = new Insets(2, 0, 10, 0);
+        pnlMedalCol.add(lblMedalTitle, gbcMedal);
 
+        // Resolve medal sprite based on the player's leaderboard rank (1=gold, 2=silver, 3=bronze, else gray)
         int rank = StartFrame.getRank(cleanPlayerName, score);
         String medalPath;
         if (rank == 1) medalPath = "/medals/gold-medal.png";
@@ -65,144 +73,162 @@ public class GameOverDialog extends JDialog {
         else if (rank == 3) medalPath = "/medals/bronze-medal.png";
         else medalPath = "/medals/no-medal.png";
 
+        // Load and display the 64x80 medal image (or empty label if missing)
         int medalW = 64;
         int medalH = 80;
-        BufferedImage medalImg = StartFrame.loadSyncScaledImage(medalPath, medalW, medalH);
-        JLabel medalLabel = (medalImg != null) ? new JLabel(new ImageIcon(medalImg)) : new JLabel();
-        medalLabel.setPreferredSize(new Dimension(medalW, medalH));
-        mGbc.gridy = 1;
-        mGbc.insets = new Insets(0, 0, 12, 0);
-        medalCol.add(medalLabel, mGbc);
+        BufferedImage imgMedal = StartFrame.loadSyncScaledImage(medalPath, medalW, medalH);
+        JLabel lblMedal = (imgMedal != null) ? new JLabel(new ImageIcon(imgMedal)) : new JLabel();
+        lblMedal.setPreferredSize(new Dimension(medalW, medalH));
+        gbcMedal.gridy = 1;
+        gbcMedal.insets = new Insets(0, 0, 12, 0);
+        pnlMedalCol.add(lblMedal, gbcMedal);
 
-        JLabel playerNameLbl = new JLabel(cleanPlayerName, SwingConstants.CENTER);
-        playerNameLbl.setFont(StartFrame.pressStart14);
-        playerNameLbl.setForeground(StartFrame.BORDER_NAVY);
-        mGbc.gridy = 2;
-        mGbc.insets = new Insets(0, 0, 2, 0);
-        medalCol.add(playerNameLbl, mGbc);
+        // Displays the player's name below the medal
+        JLabel lblPlayerName = new JLabel(cleanPlayerName, SwingConstants.CENTER);
+        lblPlayerName.setFont(StartFrame.pressStart14);
+        lblPlayerName.setForeground(StartFrame.borderNavy);
+        gbcMedal.gridy = 2;
+        gbcMedal.insets = new Insets(0, 0, 2, 0);
+        pnlMedalCol.add(lblPlayerName, gbcMedal);
 
-        cardGbc.gridx = 0;
-        cardGbc.weightx = 1.0;
-        cardGbc.insets = new Insets(4, 10, 4, 10);
-        cardPanel.add(medalCol, cardGbc);
+        // Adds the left medal column to the summary card
+        gbcCard.gridx = 0;
+        gbcCard.weightx = 1.0;
+        gbcCard.insets = new Insets(4, 10, 4, 10);
+        pnlCard.add(pnlMedalCol, gbcCard);
 
-        // Center vertical divider
-        JPanel divider = new JPanel() {
+        // Center vertical divider separating Medal and Score columns
+        JPanel pnlDivider = new JPanel() {
+            // Paints a 2px-wide vertical tan line with 10px top/bottom padding
             @Override
             protected void paintComponent(Graphics g) {
                 super.paintComponent(g);
-                g.setColor(StartFrame.CARD_DIVIDER);
+                g.setColor(StartFrame.cardDivider);
                 g.fillRect(0, 10, 2, Math.max(0, getHeight() - 20));
             }
         };
-        divider.setOpaque(false);
-        divider.setPreferredSize(new Dimension(2, 180));
-        cardGbc.gridx = 1;
-        cardGbc.weightx = 0.0;
-        cardGbc.fill = GridBagConstraints.VERTICAL;
-        cardGbc.insets = new Insets(4, 0, 4, 0);
-        cardPanel.add(divider, cardGbc);
+        pnlDivider.setOpaque(false);
+        pnlDivider.setPreferredSize(new Dimension(2, 180));
 
-        // Right column: SCORE and BEST
-        JPanel scoreCol = new JPanel(new GridBagLayout());
-        scoreCol.setOpaque(false);
-        scoreCol.setPreferredSize(new Dimension(210, 200));
-        GridBagConstraints sGbc = new GridBagConstraints();
-        sGbc.gridx = 0;
-        sGbc.anchor = GridBagConstraints.CENTER;
+        // Places the divider in the middle column of the summary card
+        gbcCard.gridx = 1;
+        gbcCard.weightx = 0.0;
+        gbcCard.fill = GridBagConstraints.VERTICAL;
+        gbcCard.insets = new Insets(4, 0, 4, 0);
+        pnlCard.add(pnlDivider, gbcCard);
 
-        JLabel scoreTitleLbl = new JLabel("SCORE", SwingConstants.CENTER);
-        scoreTitleLbl.setFont(StartFrame.pressStart14);
-        scoreTitleLbl.setForeground(StartFrame.SECTION_ORANGE);
-        sGbc.gridy = 0;
-        sGbc.insets = new Insets(2, 0, 12, 0);
-        scoreCol.add(scoreTitleLbl, sGbc);
+        // Right column container holding SCORE and BEST
+        JPanel pnlScoreCol = new JPanel(new GridBagLayout());
+        pnlScoreCol.setOpaque(false);
+        pnlScoreCol.setPreferredSize(new Dimension(210, 200));
+        GridBagConstraints gbcScore = new GridBagConstraints();
+        gbcScore.gridx = 0;
+        gbcScore.anchor = GridBagConstraints.CENTER;
 
-        JLabel scoreValueLbl = new JLabel(String.valueOf(score), SwingConstants.CENTER);
-        scoreValueLbl.setFont(StartFrame.number40);
-        scoreValueLbl.setForeground(StartFrame.BORDER_NAVY);
-        sGbc.gridy = 1;
-        sGbc.insets = new Insets(0, 0, 20, 0);
-        scoreCol.add(scoreValueLbl, sGbc);
+        // Current run score header label
+        JLabel lblScoreTitle = new JLabel("SCORE", SwingConstants.CENTER);
+        lblScoreTitle.setFont(StartFrame.pressStart14);
+        lblScoreTitle.setForeground(StartFrame.sectionOrange);
+        gbcScore.gridy = 0;
+        gbcScore.insets = new Insets(2, 0, 12, 0);
+        pnlScoreCol.add(lblScoreTitle, gbcScore);
 
-        JPanel bestHeaderPnl = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 0));
-        bestHeaderPnl.setOpaque(false);
+        // Large number label showing the player's current run score
+        JLabel lblScoreValue = new JLabel(String.valueOf(score), SwingConstants.CENTER);
+        lblScoreValue.setFont(StartFrame.number40);
+        lblScoreValue.setForeground(StartFrame.borderNavy);
+        gbcScore.gridy = 1;
+        gbcScore.insets = new Insets(0, 0, 20, 0);
+        pnlScoreCol.add(lblScoreValue, gbcScore);
+
+        // Container for the optional "NEW" badge + "BEST" label
+        JPanel pnlBestHeader = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 0));
+        pnlBestHeader.setOpaque(false);
+        // Shows a red "NEW" badge when the player sets a new personal best
         if (isNewBest) {
-            JLabel newBadge = new JLabel("NEW");
-            newBadge.setFont(StartFrame.pressStart9);
-            newBadge.setForeground(Color.WHITE);
-            newBadge.setOpaque(true);
-            newBadge.setBackground(StartFrame.TEXT_RED);
-            newBadge.setBorder(new EmptyBorder(3, 5, 3, 5));
-            bestHeaderPnl.add(newBadge);
+            JLabel lblNewBadge = new JLabel("NEW");
+            lblNewBadge.setFont(StartFrame.pressStart9);
+            lblNewBadge.setForeground(Color.WHITE);
+            lblNewBadge.setOpaque(true);
+            lblNewBadge.setBackground(StartFrame.textRed);
+            lblNewBadge.setBorder(new EmptyBorder(3, 5, 3, 5));
+            pnlBestHeader.add(lblNewBadge);
         }
-        JLabel bestTitleLbl = new JLabel("BEST");
-        bestTitleLbl.setFont(StartFrame.pressStart14);
-        bestTitleLbl.setForeground(StartFrame.SECTION_ORANGE);
-        bestHeaderPnl.add(bestTitleLbl);
 
-        sGbc.gridy = 2;
-        sGbc.insets = new Insets(0, 0, 12, 0);
-        scoreCol.add(bestHeaderPnl, sGbc);
+        // "BEST" header label placed above the best score number
+        JLabel lblBestTitle = new JLabel("BEST");
+        lblBestTitle.setFont(StartFrame.pressStart14);
+        lblBestTitle.setForeground(StartFrame.sectionOrange);
+        pnlBestHeader.add(lblBestTitle);
+        gbcScore.gridy = 2;
+        gbcScore.insets = new Insets(0, 0, 12, 0);
+        pnlScoreCol.add(pnlBestHeader, gbcScore);
 
-        JLabel bestValueLbl = new JLabel(String.valueOf(bestScore), SwingConstants.CENTER);
-        bestValueLbl.setFont(StartFrame.number40);
-        bestValueLbl.setForeground(StartFrame.BORDER_NAVY);
-        sGbc.gridy = 3;
-        sGbc.insets = new Insets(0, 0, 2, 0);
-        scoreCol.add(bestValueLbl, sGbc);
+        // Large number label showing the player's all-time best score
+        JLabel lblBestValue = new JLabel(String.valueOf(bestScore), SwingConstants.CENTER);
+        lblBestValue.setFont(StartFrame.number40);
+        lblBestValue.setForeground(StartFrame.borderNavy);
+        gbcScore.gridy = 3;
+        gbcScore.insets = new Insets(0, 0, 2, 0);
+        pnlScoreCol.add(lblBestValue, gbcScore);
 
-        cardGbc.gridx = 2;
-        cardGbc.weightx = 1.0;
-        cardGbc.fill = GridBagConstraints.BOTH;
-        cardGbc.insets = new Insets(4, 10, 4, 10);
-        cardPanel.add(scoreCol, cardGbc);
+        // Adds the right score column to the summary card
+        gbcCard.gridx = 2;
+        gbcCard.weightx = 1.0;
+        gbcCard.fill = GridBagConstraints.BOTH;
+        gbcCard.insets = new Insets(4, 10, 4, 10);
+        pnlCard.add(pnlScoreCol, gbcCard);
 
-        // Bottom row: "Play Again", podium Leaderboard button, "Back to Menu"
-        JButton playAgainBtn = new JButton("Play Again");
-        StartFrame.styleGoldRoundedButton(playAgainBtn, StartFrame.pressStart12, new Insets(14, 16, 14, 16));
-        playAgainBtn.addActionListener(e -> {
+        // "Play Again" button: closes Game Over and restarts the game
+        JButton btnPlayAgain = new JButton("Play Again");
+        StartFrame.styleGoldRoundedButton(btnPlayAgain, StartFrame.pressStart12, new Insets(14, 16, 14, 16));
+        btnPlayAgain.addActionListener(e -> {
             dispose();
             if (onPlayCallback != null) {
                 onPlayCallback.run();
             }
         });
 
-        JButton leaderboardBtn = new JButton(createPodiumIcon());
-        leaderboardBtn.setToolTipText("Leaderboard");
-        StartFrame.styleGoldRoundedButton(leaderboardBtn, StartFrame.pressStart12, new Insets(12, 16, 12, 16));
-        leaderboardBtn.addActionListener(e -> {
-            LeaderboardDialog lbDialog = new LeaderboardDialog(this);
-            lbDialog.setVisible(true);
+        // Podium button: opens the modal LeaderboardDialog
+        JButton btnLeaderboard = new JButton(createPodiumIcon());
+        btnLeaderboard.setToolTipText("Leaderboard");
+        StartFrame.styleGoldRoundedButton(btnLeaderboard, StartFrame.pressStart12, new Insets(12, 16, 12, 16));
+        btnLeaderboard.addActionListener(e -> {
+            LeaderboardDialog dlgLeaderboard = new LeaderboardDialog(this);
+            dlgLeaderboard.setVisible(true);
         });
 
-        JButton backToMenuBtn = new JButton("Back to Menu");
-        StartFrame.styleGoldRoundedButton(backToMenuBtn, StartFrame.pressStart12, new Insets(14, 16, 14, 16));
-        backToMenuBtn.addActionListener(e -> {
+        // "Back to Menu" button: closes Game Over and returns to StartFrame
+        JButton btnBackToMenu = new JButton("Back to Menu");
+        StartFrame.styleGoldRoundedButton(btnBackToMenu, StartFrame.pressStart12, new Insets(14, 16, 14, 16));
+        btnBackToMenu.addActionListener(e -> {
             dispose();
             if (onBackToMenuCallback != null) {
                 onBackToMenuCallback.run();
             }
         });
 
-        JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 0));
-        btnRow.setOpaque(false);
-        btnRow.add(playAgainBtn);
-        btnRow.add(leaderboardBtn);
-        btnRow.add(backToMenuBtn);
+        // Horizontal row holding the 3 bottom action buttons
+        JPanel pnlBtnRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 0));
+        pnlBtnRow.setOpaque(false);
+        pnlBtnRow.add(btnPlayAgain);
+        pnlBtnRow.add(btnLeaderboard);
+        pnlBtnRow.add(btnBackToMenu);
 
-        GridBagConstraints mainGbc = new GridBagConstraints();
-        mainGbc.gridx = 0;
-        mainGbc.anchor = GridBagConstraints.CENTER;
+        // Stacks the summary card above the button row inside pnlMain
+        GridBagConstraints gbcMain = new GridBagConstraints();
+        gbcMain.gridx = 0;
+        gbcMain.anchor = GridBagConstraints.CENTER;
 
-        mainGbc.gridy = 0;
-        mainGbc.insets = new Insets(0, 0, 22, 0);
-        pnlMain.add(cardPanel, mainGbc);
+        gbcMain.gridy = 0;
+        gbcMain.insets = new Insets(0, 0, 22, 0);
+        pnlMain.add(pnlCard, gbcMain);
 
-        mainGbc.gridy = 1;
-        mainGbc.insets = new Insets(0, 0, 0, 0);
-        pnlMain.add(btnRow, mainGbc);
+        gbcMain.gridy = 1;
+        gbcMain.insets = new Insets(0, 0, 0, 0);
+        pnlMain.add(pnlBtnRow, gbcMain);
 
+        // Window close interception -> themed "Leave Game" confirmation dialog
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         addWindowListener(new WindowAdapter() {
             @Override
@@ -210,6 +236,8 @@ public class GameOverDialog extends JDialog {
                 StartFrame.showExitConfirmation(GameOverDialog.this);
             }
         });
+
+        // Finalizes dialog properties, keeps it on top, and centers on screen
         setContentPane(pnlMain);
         setAlwaysOnTop(true);
         setResizable(false);
@@ -217,18 +245,22 @@ public class GameOverDialog extends JDialog {
         setLocationRelativeTo(null);
     }
 
+    // Registers callback invoked when "Play Again" is clicked
     public void setOnPlayCallback(Runnable onPlayCallback) {
         this.onPlayCallback = onPlayCallback;
     }
 
+    // Registers callback invoked when "Back to Menu" is clicked
     public void setOnBackToMenuCallback(Runnable onBackToMenuCallback) {
         this.onBackToMenuCallback = onBackToMenuCallback;
     }
 
+    // Draws a 3-step retro podium icon for the Leaderboard button
     private Icon createPodiumIcon() {
         int w = 26;
         int h = 18;
         return new Icon() {
+            // Draws 3 navy bars (3rd on left, 1st tallest in center, 2nd on right)
             @Override
             public void paintIcon(Component c, Graphics g, int x, int y) {
                 Graphics2D g2 = (Graphics2D) g.create();
@@ -239,7 +271,7 @@ public class GameOverDialog extends JDialog {
                 int h2 = (int) (h * 0.68);
                 int h3 = (int) (h * 0.45);
 
-                g2.setColor(StartFrame.BORDER_NAVY);
+                g2.setColor(StartFrame.borderNavy);
                 g2.fillRect(x, y + (h - h3), barW - 1, h3);
                 g2.fillRect(x + barW, y, barW - 1, h1);
                 g2.fillRect(x + barW * 2, y + (h - h2), barW - 1, h2);
