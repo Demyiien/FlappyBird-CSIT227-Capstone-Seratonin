@@ -1,6 +1,6 @@
 ```mermaid
 classDiagram
-namespace flappybirb.controller {
+namespace controller {
     class BirdInterface {
         <<interface>>
         + jump() boolean
@@ -115,7 +115,7 @@ Game *-- GameInstance
 GameFacade <.. GameInstance
 Game <.. GameTime
 
-namespace flappybirb.controller.decorator {
+namespace controller.decorator {
     class BirdDecorator {
         <<abstract>>
         # bird: BirdInterface
@@ -147,7 +147,7 @@ BirdDecorator <|-- BirdGravityDecorator
 BirdDecorator <|-- BirdVelocityDecorator
 BirdDecorator <|-- BirdSpriteDecorator
 
-namespace flappybirb.model {
+namespace model {
     class Ground {
         - RANDOM: Random$
         - cachedCellSize: int$
@@ -293,7 +293,7 @@ GameBackgroundObject <|.. Ground
 GameBackgroundObject <|.. GroundObject
 GameBackgroundObject <|.. SkyObject
 
-namespace flappybirb.view {
+namespace view {
     class Game {
         - gameTable: JTable
         - mainPanel: JPanel
