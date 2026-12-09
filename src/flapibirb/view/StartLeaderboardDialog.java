@@ -28,7 +28,6 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     private JRadioButton birb5rb;
     private JRadioButton birb6rb;
     private JButton playButton;
-    private ButtonGroup birbGroup;
     private JLabel nameLabel;
     private JLabel birbChoiceLabel;
     private JLabel leaderboardLabel;
@@ -43,6 +42,8 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     private static final Color TBL_HEADER_BG = new Color(184, 196, 245);
     private static final Color ROW_EVEN = new Color(239, 236, 228);
     private static final Color ROW_ODD = new Color(230, 226, 216);
+    private static final Color TEXT_RED = new Color(200, 50, 40);
+    private static final Color TEXT_GRAY = new Color(110, 120, 145);
 
     // leaderboard colors
     private static final Color RANK_GOLD_TEXT = new Color(204, 145, 0);
@@ -50,18 +51,25 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     private static final Color RANK_BRONZE_TEXT = new Color(166, 94, 46);
 
     // fonts
-    private static final Font flappyBirdy105 = loadCustomFont("/FlappyBirdy.ttf", 105f);
+    private static final Font flappyBirby105 = loadCustomFont("/FlappyBirdy.ttf", 105f);
     private static final Font pressStart18 = loadCustomFont("/PressStart2P-Regular.ttf", 18f);
     private static final Font pressStart16 = loadCustomFont("/PressStart2P-Regular.ttf", 16f);
     private static final Font pressStart13 = loadCustomFont("/PressStart2P-Regular.ttf", 13f);
-    private static final Font pressStart12 = loadCustomFont("/PressStart2P-Regular.ttf", 12f);
     private static final Font pressStart14 = loadCustomFont("/PressStart2P-Regular.ttf", 14f);
+    private static final Font pressStart12 = loadCustomFont("/PressStart2P-Regular.ttf", 12f);
     private static final Font pressStart9 = loadCustomFont("/PressStart2P-Regular.ttf", 9f);
     private static final Font number40 = loadCustomFont("/NumberFont.ttf", 40f);
-    private Font bannerFont;
 
-    // bird information
-    private static final String[][] birdInformation = {
+    // birb information and buttons
+    private final JRadioButton[] BIRB_BUTTONS = {
+            birb1rb,
+            birb2rb,
+            birb3rb,
+            birb4rb,
+            birb5rb,
+            birb6rb
+    };
+    private static final String[][] BIRB_INFORMATION = {
             {"Jay Seratowl", "/birds/seratowl.png", "/birds/seratowl.png", "Normal", "Normal"},
             {"Liyahkeet", "/birds/liyahkeet.png", "/birds/liyahkeet.png", "Fast", "Low"},
             {"TJ Parrot", "/birds/tjparrot.png", "/birds/tjparrot.png", "Slow", "High"},
@@ -73,7 +81,6 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     // pnlMain bg & banner fields
     private final Image backgroundImage = loadBackgroundImage();
     private BufferedImage cachedBannerImg;
-    private BufferedImage cachedBannerBirdImg;
 
     // ButtonGroup so only one can be picked at a time
     private boolean started = false;
@@ -87,83 +94,27 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     private static final String leaderboardFile = "leaderboard.txt";
     private static final int maxEntries = 100;
 
-    private static final String[] BIRB_NAMES = {
-            "Jay Seratowl",
-            "LiyahKeet",
-            "TJ Parrot",
-            "SparRhow",
-            "DamiWren",
-            "ZhiTella"
-    };
-
-    private static final String[] BIRB_PATHS = {
-            "/birds/seratowl.png",
-            "/birds/liyahkeet.png",
-            "/birds/tjparrot.png",
-            "/birds/sparrhow.png",
-            "/birds/damiwren.png",
-            "/birds/zhitella.png"
-    };
-
-    private static String lastSelectedBirbName = BIRB_NAMES[0];
+    private static String lastSelectedBirbName = BIRB_INFORMATION[0][0];
     private final Map<String, ImageIcon> birbTableIcons = new HashMap<>();
 
     public StartLeaderboardDialog() {
-        // load FlappyBirdy.ttf for the big top sign and PressStart2P-Regular.ttf for all UI text
-        bannerFont = loadCustomFont("/FlappyBirdy.ttf", 105f);
-        Font titleFont = loadCustomFont("/PressStart2P-Regular.ttf", 18f);
-        Font labelFont = loadCustomFont("/PressStart2P-Regular.ttf", 15f);
-        Font buttonFont = loadCustomFont("/PressStart2P-Regular.ttf", 16f);
-        Font inputFont = loadCustomFont("/PressStart2P-Regular.ttf", 13f);
-        Font tableHeaderFont = loadCustomFont("/PressStart2P-Regular.ttf", 11f);
-        Font tableBodyFont = loadCustomFont("/PressStart2P-Regular.ttf", 11f);
-
         // pre-render the Flappy Birb logo image for the start screen
-        cachedBannerImg = loadSmoothScaledImage("/flappyBirbLogo.png", 260, 106);
-        cachedBannerBirdImg = null;
+        cachedBannerImg = loadSmoothScaledImage("/flappy-birb.png", 260, 106);
+        BufferedImage cachedBannerBirbImg = null;
 
         // pre-cache 24x24 sprites for the leaderboard Birb column
-        for (int i = 0; i < BIRB_NAMES.length; i++) {
-            BufferedImage img = loadSmoothScaledImage(BIRB_PATHS[i], 24, 24);
+        for (int i = 0; i < BIRB_INFORMATION.length; i++) {
+            BufferedImage img = loadSmoothScaledImage(BIRB_INFORMATION[i][1], 24, 24);
             if (img != null) {
                 ImageIcon icon = new ImageIcon(img);
-                birbTableIcons.put(BIRB_NAMES[i].toLowerCase(), icon);
+                birbTableIcons.put(BIRB_INFORMATION[i][0].toLowerCase(), icon);
                 birbTableIcons.put(String.valueOf(i + 1), icon);
             }
+            setupBirbOption(BIRB_BUTTONS[i], BIRB_INFORMATION[i][1], BIRB_INFORMATION[i][2]);
         }
-
-        // initialize birbGroup ButtonGroup
-        birbGroup = new ButtonGroup();
-        birbGroup.add(birb1rb);
-        birbGroup.add(birb2rb);
-        birbGroup.add(birb3rb);
-        birbGroup.add(birb4rb);
-        birbGroup.add(birb5rb);
-        birbGroup.add(birb6rb);
-
-        // setup birb radio buttons with original 40x40 custom badge icons
-        setupBirbOption(birb1rb, BIRB_PATHS[0], BIRB_PATHS[0]);
-        setupBirbOption(birb2rb, BIRB_PATHS[1], BIRB_PATHS[1]);
-        setupBirbOption(birb3rb, BIRB_PATHS[2], BIRB_PATHS[2]);
-        setupBirbOption(birb4rb, BIRB_PATHS[3], BIRB_PATHS[3]);
-        setupBirbOption(birb5rb, BIRB_PATHS[4], BIRB_PATHS[4]);
-        setupBirbOption(birb6rb, BIRB_PATHS[5], BIRB_PATHS[5]);
 
         // pre-render the Flappy Birb logo image for the start screen
         cachedBannerImg = loadSmoothScaledImage("/flappy-birb.png", 260, 106);
-
-        // setup birb radio buttons with original 40x40 custom badge icons
-        JRadioButton[] birdButtons = {
-                birb1rb,
-                birb2rb,
-                birb3rb,
-                birb4rb,
-                birb5rb,
-                birb6rb,
-        };
-        for (int i = 0; i < birdInformation.length; i++) {
-            setupBirbOption(birdButtons[i], birdInformation[i][1], birdInformation[i][2]);
-        }
 
         // default selection so a birb is always chosen
         birb1rb.setSelected(true);
@@ -240,7 +191,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
                     tfName.setText(finalText);
                     int len = finalText.length();
                     charCountLbl.setText(len + "/12");
-                    charCountLbl.setForeground(len >= 12 ? new Color(200, 50, 40) : new Color(110, 120, 145));
+                    charCountLbl.setForeground(len >= 12 ? TEXT_RED : TEXT_GRAY);
                     updatingName[0] = false;
                     if (hasInvalidChar && !showingInvalidAlert[0]) {
                         showingInvalidAlert[0] = true;
@@ -253,7 +204,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
             } else {
                 int len = raw.length();
                 charCountLbl.setText(len + "/12");
-                charCountLbl.setForeground(len == 12 ? new Color(200, 50, 40) : new Color(110, 120, 145));
+                charCountLbl.setForeground(len == 12 ? TEXT_RED : TEXT_GRAY);
             }
         };
         tfName.getDocument().addDocumentListener(new DocumentListener() {
@@ -267,17 +218,17 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
 
         JRadioButton[] birbButtons = {birb1rb, birb2rb, birb3rb, birb4rb, birb5rb, birb6rb};
 
-        JLabel speciesValLbl = new JLabel(birdInformation[0][0], SwingConstants.RIGHT);
-        JLabel speedValLbl = new JLabel(birdInformation[0][3].toUpperCase(), SwingConstants.RIGHT);
-        JLabel gravityValLbl = new JLabel(birdInformation[0][4].toUpperCase(), SwingConstants.RIGHT);
+        JLabel speciesValLbl = new JLabel(BIRB_INFORMATION[0][0], SwingConstants.RIGHT);
+        JLabel speedValLbl = new JLabel(BIRB_INFORMATION[0][3].toUpperCase(), SwingConstants.RIGHT);
+        JLabel gravityValLbl = new JLabel(BIRB_INFORMATION[0][4].toUpperCase(), SwingConstants.RIGHT);
 
-        for (int i = 0; i < birdButtons.length; i++) {
+        for (int i = 0; i < BIRB_INFORMATION.length; i++) {
             final int idx = i;
             birbButtons[i].addActionListener(e -> {
-                speciesValLbl.setText(birdInformation[idx][0]);
-                speedValLbl.setText(birdInformation[idx][3].toUpperCase());
-                gravityValLbl.setText(birdInformation[idx][4].toUpperCase());
-                lastSelectedBirbName = BIRB_NAMES[idx];
+                speciesValLbl.setText(BIRB_INFORMATION[idx][0]);
+                speedValLbl.setText(BIRB_INFORMATION[idx][3].toUpperCase());
+                gravityValLbl.setText(BIRB_INFORMATION[idx][4].toUpperCase());
+                lastSelectedBirbName = BIRB_INFORMATION[idx][0];
             });
         }
 
@@ -311,7 +262,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         // arrange startPnl with birb row + characteristics + Start button (GridLayout keeps all 6 on one row)
         JPanel birbRow = new JPanel(new GridLayout(1, 6, 4, 0));
         birbRow.setOpaque(false);
-        for (JRadioButton rb : birdButtons) {
+        for (JRadioButton rb : birbButtons) {
             birbRow.add(rb);
         }
 
@@ -352,7 +303,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         sPnlGbc.insets = new Insets(0, 8, 0, 8);
         startPnl.add(birbRow, sPnlGbc);
 
-        // Flexible space between birbs and specifications
+        // Flexible space between BIRB_BUTTONS and specifications
         sPnlGbc.gridy = 5;
         sPnlGbc.weighty = 0.6;
         sPnlGbc.fill = GridBagConstraints.VERTICAL;
@@ -414,7 +365,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
             public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
                                                            boolean hasFocus, int row, int column) {
                 JLabel lbl = (JLabel) super.getTableCellRendererComponent(table, value, false, false, row, column);
-                lbl.setFont(tableBodyFont);
+                lbl.setFont(pressStart12);
                 lbl.setBorder(null);
 
                 Object rankVal = table.getValueAt(row, 0);
@@ -499,10 +450,10 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     }
 
     public static String getBirbName(int birbIndex) {
-        if (birbIndex >= 1 && birbIndex <= BIRB_NAMES.length) {
-            return BIRB_NAMES[birbIndex - 1];
+        if (birbIndex >= 1 && birbIndex <= BIRB_INFORMATION.length) {
+            return BIRB_INFORMATION[birbIndex - 1][0];
         }
-        return BIRB_NAMES[0];
+        return BIRB_INFORMATION[0][0];
     }
 
     public String getSelectedBirbName() {
@@ -517,7 +468,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
                 return icon;
             }
         }
-        return birbTableIcons.get(BIRB_NAMES[0].toLowerCase());
+        return birbTableIcons.get(BIRB_INFORMATION[0][0].toLowerCase());
     }
 
     public String getPlayerName() {
@@ -564,7 +515,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     public void setGameOverMode(String playerName, int score, int bestScore, boolean isNewBest) {
         this.gameOverMode = true;
         this.gameOverPlayerName = (playerName != null && !playerName.trim().isEmpty()) ? playerName.trim() : "Player";
-        this.cachedBannerImg = createSolidFlappyBanner("Game Over", flappyBirdy105);
+        this.cachedBannerImg = createSolidFlappyBanner("Game Over", flappyBirby105);
 
         Color sectionAccent = new Color(220, 118, 66);
 
@@ -795,7 +746,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         wrapper.add(leaderboardPnl, BorderLayout.CENTER);
 
         JButton backBtn = new JButton("Back");
-        styleGoldRoundedButton(backBtn, StartLeaderboardDialog.pressStart16, new Insets(12, 28, 12, 28));
+        styleGoldRoundedButton(backBtn, pressStart16, new Insets(12, 28, 12, 28));
         backBtn.addActionListener(e -> lbDialog.dispose());
 
         JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 0, 0));
@@ -1011,7 +962,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
 
                 String name = "";
                 String scoreStr = "";
-                String birb = BIRB_NAMES[0];
+                String birb = BIRB_INFORMATION[0][0];
 
                 if (line.startsWith("Player Name:") || line.startsWith("PlayerName:")) {
                     String[] parts = line.split(",");
@@ -1057,9 +1008,9 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     // reads top 10 with Rank, Birb sprite icon, Name, and Score
     public void loadTop10() {
         File file = new File(leaderboardFile);
-        if (!file.exists()) {
-            writeScore("alliyah", 20, "LiyahKeet");
-        }
+        // if (!file.exists()) {
+        //     writeScore("alliyah", 20, "Liyahkeet");
+        // }
         DefaultTableModel model = (DefaultTableModel) leaderboardTbl.getModel();
         model.setRowCount(0);
 
@@ -1357,7 +1308,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
                 if (cachedBannerImg == null) {
                     cachedBannerImg = loadSmoothScaledImage("/flappy_birb.png", 260, 106);
                     if (cachedBannerImg == null) {
-                        Font font = (flappyBirdy105 != null) ? flappyBirdy105 : new Font("Monospaced", Font.BOLD, 105);
+                        Font font = (flappyBirby105 != null) ? flappyBirby105 : new Font("Monospaced", Font.BOLD, 105);
                         cachedBannerImg = createSolidFlappyBanner("FlappyBirb", font);
                     }
                 }
