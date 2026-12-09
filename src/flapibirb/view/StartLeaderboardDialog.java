@@ -42,6 +42,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     private static final Color TBL_HEADER_BG = new Color(184, 196, 245);
     private static final Color ROW_EVEN = new Color(239, 236, 228);
     private static final Color ROW_ODD = new Color(230, 226, 216);
+    private static final Color SECTION_ORANGE = new Color(220, 118, 66);
     private static final Color TEXT_RED = new Color(200, 50, 40);
     private static final Color TEXT_GRAY = new Color(110, 120, 145);
 
@@ -70,7 +71,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
             birb6rb
     };
     private static final String[][] BIRB_INFORMATION = {
-            {"Jay Seratowl", "/birds/seratowl.png", "/birds/seratowl.png", "Normal", "Normal"},
+            {"Birbie", "/birds/birbie.png", "/birds/birbie.png", "Normal", "Normal"},
             {"Liyahkeet", "/birds/liyahkeet.png", "/birds/liyahkeet.png", "Fast", "Low"},
             {"TJ Parrot", "/birds/tjparrot.png", "/birds/tjparrot.png", "Slow", "High"},
             {"Sparrhow", "/birds/sparrhow.png", "/birds/sparrhow.png", "Very Fast", "Normal"},
@@ -99,11 +100,11 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
 
     public StartLeaderboardDialog() {
         // pre-render the Flappy Birb logo image for the start screen
-        cachedBannerImg = loadSmoothScaledImage("/flappy-birb.png", 260, 106);
+        cachedBannerImg = loadSyncScaledImage("/flappy-birb.png", 255, 135);
         BufferedImage cachedBannerBirbImg = null;
 
         // pre-cache 24x24 sprites for the leaderboard Birb column
-        for (int i = 0; i < BIRB_INFORMATION.length; i++) {
+        for (int i = 0; i < BIRB_BUTTONS.length; i++) {
             BufferedImage img = loadSmoothScaledImage(BIRB_INFORMATION[i][1], 24, 24);
             if (img != null) {
                 ImageIcon icon = new ImageIcon(img);
@@ -120,7 +121,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         birb1rb.setSelected(true);
 
         // add top padding so the big FLAPPY BIRB logo sits cleanly above both panels
-        pnlMain.setBorder(new EmptyBorder(135, 40, 30, 40));
+        pnlMain.setBorder(new EmptyBorder(155, 40, 30, 40));
 
         // arrange startPnl and leaderboardPnl side-by-side with balanced proportions
         startPnl.setPreferredSize(new Dimension(430, 460));
@@ -222,7 +223,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         JLabel speedValLbl = new JLabel(BIRB_INFORMATION[0][3].toUpperCase(), SwingConstants.RIGHT);
         JLabel gravityValLbl = new JLabel(BIRB_INFORMATION[0][4].toUpperCase(), SwingConstants.RIGHT);
 
-        for (int i = 0; i < BIRB_INFORMATION.length; i++) {
+        for (int i = 0; i < BIRB_BUTTONS.length; i++) {
             final int idx = i;
             birbButtons[i].addActionListener(e -> {
                 speciesValLbl.setText(BIRB_INFORMATION[idx][0]);
@@ -517,8 +518,6 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         this.gameOverPlayerName = (playerName != null && !playerName.trim().isEmpty()) ? playerName.trim() : "Player";
         this.cachedBannerImg = createSolidFlappyBanner("Game Over", flappyBirby105);
 
-        Color sectionAccent = new Color(220, 118, 66);
-
         startPnl.removeAll();
         startPnl.setPreferredSize(new Dimension(500, 270));
         startPnl.setLayout(new GridBagLayout());
@@ -538,7 +537,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
 
         JLabel medalTitleLbl = new JLabel("MEDAL", SwingConstants.CENTER);
         medalTitleLbl.setFont(pressStart14);
-        medalTitleLbl.setForeground(sectionAccent);
+        medalTitleLbl.setForeground(SECTION_ORANGE);
         mGbc.gridy = 0;
         mGbc.insets = new Insets(2, 0, 10, 0);
         medalCol.add(medalTitleLbl, mGbc);
@@ -600,7 +599,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
 
         JLabel scoreTitleLbl = new JLabel("SCORE", SwingConstants.CENTER);
         scoreTitleLbl.setFont(pressStart14);
-        scoreTitleLbl.setForeground(sectionAccent);
+        scoreTitleLbl.setForeground(SECTION_ORANGE);
         sGbc.gridy = 0;
         sGbc.insets = new Insets(2, 0, 12, 0);
         scoreCol.add(scoreTitleLbl, sGbc);
@@ -619,13 +618,13 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
             newBadge.setFont(pressStart9);
             newBadge.setForeground(Color.WHITE);
             newBadge.setOpaque(true);
-            newBadge.setBackground(new Color(224, 58, 46));
+            newBadge.setBackground(TEXT_RED);
             newBadge.setBorder(new EmptyBorder(3, 5, 3, 5));
             bestHeaderPnl.add(newBadge);
         }
         JLabel bestTitleLbl = new JLabel("BEST");
         bestTitleLbl.setFont(pressStart14);
-        bestTitleLbl.setForeground(sectionAccent);
+        bestTitleLbl.setForeground(SECTION_ORANGE);
         bestHeaderPnl.add(bestTitleLbl);
 
         sGbc.gridy = 2;
@@ -1306,7 +1305,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
                 }
 
                 if (cachedBannerImg == null) {
-                    cachedBannerImg = loadSmoothScaledImage("/flappy_birb.png", 260, 106);
+                    cachedBannerImg = loadSmoothScaledImage("/flappy-birb.png", 255, 135);
                     if (cachedBannerImg == null) {
                         Font font = (flappyBirby105 != null) ? flappyBirby105 : new Font("Monospaced", Font.BOLD, 105);
                         cachedBannerImg = createSolidFlappyBanner("FlappyBirb", font);
