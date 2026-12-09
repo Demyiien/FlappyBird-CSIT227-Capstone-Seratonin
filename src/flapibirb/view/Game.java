@@ -266,7 +266,12 @@ public class Game extends JFrame {
         mainPanel.setOpaque(false);
 
         // 32x64 grid with 24px cells (total size is 1536x768)
-        DefaultTableModel model = new DefaultTableModel(tableRows, cols);
+        DefaultTableModel model = new DefaultTableModel(tableRows, cols) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
 
         gameTable = new JTable(model);
         gameTable.setRowHeight(cellSize);
@@ -278,6 +283,9 @@ public class Game extends JFrame {
             gameTable.getColumnModel().getColumn(i).setMaxWidth(cellSize);
         }
 
+        gameTable.setRowSelectionAllowed(false);
+        gameTable.setColumnSelectionAllowed(false);
+        gameTable.setCellSelectionEnabled(false);
         gameTable.setIntercellSpacing(new Dimension(0, 0));
         gameTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
         gameTable.setShowGrid(false);
