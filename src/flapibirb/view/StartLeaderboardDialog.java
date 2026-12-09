@@ -51,7 +51,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     private static final Color RANK_BRONZE_TEXT = new Color(166, 94, 46);
 
     // fonts
-    private static final Font flappyBirby105 = loadCustomFont("/Flappybirby.ttf", 105f);
+    private static final Font flappyBirby105 = loadCustomFont("/FlappyBirdy.ttf", 105f);
     private static final Font pressStart18 = loadCustomFont("/PressStart2P-Regular.ttf", 18f);
     private static final Font pressStart16 = loadCustomFont("/PressStart2P-Regular.ttf", 16f);
     private static final Font pressStart13 = loadCustomFont("/PressStart2P-Regular.ttf", 13f);
@@ -1008,9 +1008,9 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
     // reads top 10 with Rank, Birb sprite icon, Name, and Score
     public void loadTop10() {
         File file = new File(leaderboardFile);
-        if (!file.exists()) {
-            writeScore("alliyah", 20, "LiyahKeet");
-        }
+        // if (!file.exists()) {
+        //     writeScore("alliyah", 20, "Liyahkeet");
+        // }
         DefaultTableModel model = (DefaultTableModel) leaderboardTbl.getModel();
         model.setRowCount(0);
 
