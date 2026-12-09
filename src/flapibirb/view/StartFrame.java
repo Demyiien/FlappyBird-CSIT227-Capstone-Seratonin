@@ -71,16 +71,16 @@ public class StartFrame extends JFrame implements ActionListener {
             birb6rb
     };
     private static final String[][] BIRB_INFORMATION = {
-            {"Birbie", "/birds/birbie.png", "/birds/birbie.png", "Normal", "Normal"},
-            {"Liyahkeet", "/birds/liyahkeet.png", "/birds/liyahkeet.png", "Fast", "Low"},
-            {"TJ Parrot", "/birds/tjparrot.png", "/birds/tjparrot.png", "Slow", "High"},
-            {"Sparrhow", "/birds/sparrhow.png", "/birds/sparrhow.png", "Very Fast", "Normal"},
-            {"Damiwren", "/birds/damiwren.png", "/birds/damiwren.png", "Normal", "Very Low"},
-            {"Zhitella", "/birds/zhitella.png", "/birds/zhitella.png", "Fast", "High"}
+            {"Birbie", "/birds/preview/birbie.png", "/birds/preview/birbie.png", "Normal", "Normal"},
+            {"Liyahkeet", "/birds/preview/liyahkeet.png", "/birds/preview/liyahkeet.png", "Fast", "Low"},
+            {"TJ Parrot", "/birds/preview/tjparrot.png", "/birds/preview/tjparrot.png", "Slow", "High"},
+            {"Sparrhow", "/birds/preview/sparrhow.png", "/birds/preview/sparrhow.png", "Very Fast", "Normal"},
+            {"Damiwren", "/birds/preview/damiwren.png", "/birds/preview/damiwren.png", "Normal", "Very Low"},
+            {"Zhitella", "/birds/preview/zhitella.png", "/birds/preview/zhitella.png", "Fast", "High"}
     };
     private static final String[][] SPECIAL_BIRBS = {
-            {"Jay Seratowl", "/birds/seratowl.png"},
-            {"Justin Biebirb", "/birds/justin.png"}
+            {"Jay Seratowl", "/birds/preview/seratowl.png"},
+            {"Justin Biebirb", "/birds/preview/justin.png"}
     };
     private static final String[] JAY_KEYWORDS = {"jay", "vince", "serato"};
     private static final String[] JUSTIN_KEYWORDS = {"justin", "bieber", "hummingbird", "songbird", "show you off"};
