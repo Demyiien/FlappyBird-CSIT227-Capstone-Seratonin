@@ -15,6 +15,8 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -187,6 +189,28 @@ public class Game extends JFrame {
             return false;
         };
         KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(keyDispatcher);
+
+        MouseAdapter mouseJumpListener = new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                if (!isActive() || !bird.isAlive() || !SwingUtilities.isLeftMouseButton(e)) {
+                    return;
+                }
+                if (!gameTime.isRunning()) {
+                    gameTime.start();
+                }
+                bird.jump();
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                if (SwingUtilities.isLeftMouseButton(e)) {
+                    bird.releaseJump();
+                }
+            }
+        };
+        gameTable.addMouseListener(mouseJumpListener);
+        mainPanel.addMouseListener(mouseJumpListener);
 
         // Fallback sound loading when Game is constructed directly without GameFacade
         if (facade == null) {

@@ -435,6 +435,38 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         leaderboardTbl.setName("leaderboardTbl");
 
         playButton.addActionListener(this);
+        tfName.addActionListener(e -> playButton.doClick());
+
+        InputMap im = pnlMain.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+        ActionMap am = pnlMain.getActionMap();
+        im.put(KeyStroke.getKeyStroke(KeyEvent.VK_LEFT, 0), "prevBirb");
+        im.put(KeyStroke.getKeyStroke(KeyEvent.VK_RIGHT, 0), "nextBirb");
+        im.put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), "startGame");
+
+        am.put("prevBirb", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (gameOverMode) return;
+                int nextIdx = (getSelectedBirb() - 2 + birbButtons.length) % birbButtons.length;
+                birbButtons[nextIdx].doClick();
+                birbButtons[nextIdx].requestFocusInWindow();
+            }
+        });
+        am.put("nextBirb", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (gameOverMode) return;
+                int nextIdx = getSelectedBirb() % birbButtons.length;
+                birbButtons[nextIdx].doClick();
+                birbButtons[nextIdx].requestFocusInWindow();
+            }
+        });
+        am.put("startGame", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                playButton.doClick();
+            }
+        });
 
         // Configure frame directly inside the constructor so callers (e.g., Game) get a ready window
         setContentPane(pnlMain);
