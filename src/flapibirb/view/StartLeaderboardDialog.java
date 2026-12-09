@@ -699,6 +699,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
             }
         });
         gameOverDialog.setContentPane(pnlMain);
+        gameOverDialog.setAlwaysOnTop(true);
         gameOverDialog.setResizable(false);
         gameOverDialog.pack();
         gameOverDialog.setLocationRelativeTo(null);
