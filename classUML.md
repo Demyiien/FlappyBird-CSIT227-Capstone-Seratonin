@@ -114,6 +114,10 @@ StartFrame *-- GameInstance
 Game *-- GameInstance
 GameFacade <.. GameInstance
 Game <.. GameTime
+SoundManage <.. Game
+SoundManage <.. GameTime
+SoundManage <.. GameFacade
+SoundManage <.. Bird
 
 namespace controller.decorator {
     class BirdDecorator {
@@ -431,4 +435,7 @@ Game -- Scoreboard
 Game -- GameTime
 Game *-- GameFacade
 Game *-- BirdInterface
+LeaderboardDialog -- GameOverDialog
+GameFacade -- GameOverDialog
+Game -- GameOverDialog
 ```
