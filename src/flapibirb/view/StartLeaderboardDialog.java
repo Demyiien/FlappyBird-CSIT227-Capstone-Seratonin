@@ -115,7 +115,7 @@ public class StartLeaderboardDialog extends JFrame implements ActionListener {
         }
 
         // pre-render the Flappy Birb logo image for the start screen
-        cachedBannerImg = loadSmoothScaledImage("/flappy-birb.png", 260, 106);
+        cachedBannerImg = loadSmoothScaledImage("/flappy-birb.png", 255, 135);
 
         // default selection so a birb is always chosen
         birb1rb.setSelected(true);
