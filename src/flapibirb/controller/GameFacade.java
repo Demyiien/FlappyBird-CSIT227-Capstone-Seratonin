@@ -1,7 +1,8 @@
 package flapibirb.controller;
 
 import flapibirb.view.Game;
-import flapibirb.view.StartLeaderboardDialog;
+import flapibirb.view.GameOverDialog;
+import flapibirb.view.StartFrame;
 
 import javax.swing.JOptionPane;
 
@@ -23,7 +24,7 @@ public class GameFacade {
         preloadSounds();
 
         // show start menu using Liyah's Singleton and launch game when player clicks Play
-        StartLeaderboardDialog dialog = GameInstance.getInstanceOfSLD();
+        StartFrame dialog = GameInstance.getInstanceOfSLD();
         if (initialPlayerName != null && !initialPlayerName.trim().isEmpty()) {
             dialog.setPlayerName(initialPlayerName);
         }
@@ -31,7 +32,7 @@ public class GameFacade {
             playerName = dialog.getPlayerName();
             selectedBirb = dialog.getSelectedBirb();
 
-            if (playerName.isEmpty() || selectedBirb < 1 || selectedBirb > 6) {
+            if (playerName.isEmpty() || selectedBirb < 1 || selectedBirb > 8) {
                 JOptionPane.showMessageDialog(null, "Please enter a valid name and pick a bird.");
                 return;
             }
@@ -60,21 +61,18 @@ public class GameFacade {
         }
 
         // save score to leaderboard.txt
-        int previousBest = StartLeaderboardDialog.getBestScore(playerName);
+        int previousBest = StartFrame.getBestScore(playerName);
         boolean isNewBest = score > previousBest;
         int bestScore = Math.max(previousBest, score);
-        StartLeaderboardDialog.writeScore(playerName, score);
+        StartFrame.writeScore(playerName, score);
 
-        // open Game Over frame with medal, Play Again, Leaderboard, and New Game buttons
-        // open a fresh Game Over dialog (keeps the Start singleton untouched)
-        StartLeaderboardDialog dialog = new StartLeaderboardDialog();
-        dialog.setGameOverMode(playerName, score, bestScore, isNewBest);
+        // open Game Over dialog with medal, Play Again, Leaderboard, and Back to Menu buttons
+        GameOverDialog dialog = new GameOverDialog(playerName, score, bestScore, isNewBest);
         dialog.setOnPlayCallback(() -> {
-            playerName = dialog.getPlayerName();
             gameEnded = false;
             game.resetGame(playerName);
         });
-        dialog.setOnNewGameCallback(() -> {
+        dialog.setOnBackToMenuCallback(() -> {
             if (game != null) {
                 game.cleanupAndDispose();
                 game = null;

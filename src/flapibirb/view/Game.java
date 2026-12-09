@@ -15,6 +15,8 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -88,7 +90,7 @@ public class Game extends JFrame {
         addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
             public void windowClosing(java.awt.event.WindowEvent e) {
-                StartLeaderboardDialog.showExitConfirmation(Game.this);
+                StartFrame.showExitConfirmation(Game.this);
             }
         });
         setOpacity(1);
@@ -188,6 +190,29 @@ public class Game extends JFrame {
         };
         KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(keyDispatcher);
 
+        MouseAdapter mouseJumpListener = new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                boolean isJumpClick = SwingUtilities.isLeftMouseButton(e) || SwingUtilities.isRightMouseButton(e);
+                if (!isActive() || !bird.isAlive() || !isJumpClick) {
+                    return;
+                }
+                if (!gameTime.isRunning()) {
+                    gameTime.start();
+                }
+                bird.jump();
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                if (SwingUtilities.isLeftMouseButton(e) || SwingUtilities.isRightMouseButton(e)) {
+                    bird.releaseJump();
+                }
+            }
+        };
+        gameTable.addMouseListener(mouseJumpListener);
+        mainPanel.addMouseListener(mouseJumpListener);
+
         // Fallback sound loading when Game is constructed directly without GameFacade
         if (facade == null) {
             SoundManager.load("fly", "assets/sounds/flappy-bird-fly.wav");
@@ -242,7 +267,12 @@ public class Game extends JFrame {
         mainPanel.setOpaque(false);
 
         // 32x64 grid with 24px cells (total size is 1536x768)
-        DefaultTableModel model = new DefaultTableModel(tableRows, cols);
+        DefaultTableModel model = new DefaultTableModel(tableRows, cols) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
 
         gameTable = new JTable(model);
         gameTable.setRowHeight(cellSize);
@@ -254,6 +284,9 @@ public class Game extends JFrame {
             gameTable.getColumnModel().getColumn(i).setMaxWidth(cellSize);
         }
 
+        gameTable.setRowSelectionAllowed(false);
+        gameTable.setColumnSelectionAllowed(false);
+        gameTable.setCellSelectionEnabled(false);
         gameTable.setIntercellSpacing(new Dimension(0, 0));
         gameTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
         gameTable.setShowGrid(false);
@@ -385,17 +418,16 @@ public class Game extends JFrame {
         }
         gameOverShown = true;
         int finalScore = scoreboard.getCounter();
-        int previousBest = StartLeaderboardDialog.getBestScore(playerName);
+        int previousBest = StartFrame.getBestScore(playerName);
         boolean isNewBest = finalScore > previousBest;
         int bestScore = Math.max(previousBest, finalScore);
-        StartLeaderboardDialog.writeScore(playerName, finalScore);
+        StartFrame.writeScore(playerName, finalScore, selectedBirb);
 
-        StartLeaderboardDialog dialog = new StartLeaderboardDialog();
-        dialog.setGameOverMode(playerName, finalScore, bestScore, isNewBest);
-        dialog.setOnPlayCallback(() -> resetGame(dialog.getPlayerName()));
-        dialog.setOnNewGameCallback(() -> {
+        GameOverDialog dialog = new GameOverDialog(playerName, finalScore, bestScore, isNewBest);
+        dialog.setOnPlayCallback(() -> resetGame(playerName));
+        dialog.setOnBackToMenuCallback(() -> {
             setVisible(false);
-            StartLeaderboardDialog startFrame = new StartLeaderboardDialog();
+            StartFrame startFrame = new StartFrame();
             startFrame.setPlayerName(playerName);
             startFrame.setOnPlayCallback(() -> {
                 birdType = BirdType.fromChoice(startFrame.getSelectedBirb());

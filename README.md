@@ -18,7 +18,7 @@ The project is organized around a modular object-oriented design, separating gam
 
 ## Class Diagram
 
-![Flappy Bird capstone class diagram](assets/classdiagram/flappybird.png)
+The full class diagram is written in Mermaid, and can be found ![here](classUML.md). Take note that because of the number of blocks in the diagram, the rendering may take a few seconds.
 
 ## Architecture & Design Patterns
 
@@ -26,13 +26,13 @@ The project incorporates creational and structural design patterns to promote co
 
 ### Creational Design Pattern
 
-- **Singleton (`GameInstance`):** Ensures that only one instance of the `StartLeaderboardDialog` and `Game` windows is created and managed throughout the application. The class uses a private constructor to prevent external instantiation and static methods (`getInstanceOfSLD()` and `getInstanceOfGame()`) to provide controlled access to these instances. This avoids unnecessary window creation and centralizes instance management.
+- **Singleton (`GameInstance`):** Ensures that only one instance of the `StartFrame` and `Game` windows is created and managed throughout the application. The class uses a private constructor to prevent external instantiation and static methods (`getInstanceOfSLD()` and `getInstanceOfGame()`) to provide controlled access to these instances. This avoids unnecessary window creation and centralizes instance management.
 
 ### Structural Design Patterns
 
-- **Facade (`flapibirb.controller.GameFacade`):** Provides a unified entry point through methods such as `startSession()`, `endSession(int score)`, and `preloadSounds()`. It coordinates the `StartLeaderboardDialog`, `Game` window, `SoundManager`, and leaderboard score persistence, allowing the `Main` class to interact with these subsystems without depending on their individual implementations.
+- **Facade (`flapibirb.controller.GameFacade`):** Provides a unified entry point through methods such as `startSession()`, `endSession(int score)`, and `preloadSounds()`. It coordinates the `StartFrame`, `Game` window, `SoundManager`, and leaderboard score persistence, allowing the `Main` class to interact with these subsystems without depending on their individual implementations.
 
-- **Decorator (In Development):** Currently being implemented to extend existing game components with additional behavior dynamically without modifying their original classes. This pattern will allow new features or functionalities to be added through decorator classes while preserving the existing component structure.
+- **Decorator:** Extends the statistics of the birds by using `BirdDecorator` and its children `BirdGravityDecorator`, `BirdVelocityDecorator`, and `BirdSpriteDecorator` to provide different behaviors to the birds without modifying their original classes.
   
 ## Requirements
 
