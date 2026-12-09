@@ -90,7 +90,7 @@ public class Game extends JFrame {
         addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
             public void windowClosing(java.awt.event.WindowEvent e) {
-                StartLeaderboardDialog.showExitConfirmation(Game.this);
+                StartFrame.showExitConfirmation(Game.this);
             }
         });
         setOpacity(1);
@@ -417,17 +417,16 @@ public class Game extends JFrame {
         }
         gameOverShown = true;
         int finalScore = scoreboard.getCounter();
-        int previousBest = StartLeaderboardDialog.getBestScore(playerName);
+        int previousBest = StartFrame.getBestScore(playerName);
         boolean isNewBest = finalScore > previousBest;
         int bestScore = Math.max(previousBest, finalScore);
-        StartLeaderboardDialog.writeScore(playerName, finalScore, selectedBirb);
+        StartFrame.writeScore(playerName, finalScore, selectedBirb);
 
-        StartLeaderboardDialog dialog = new StartLeaderboardDialog();
-        dialog.setGameOverMode(playerName, finalScore, bestScore, isNewBest);
-        dialog.setOnPlayCallback(() -> resetGame(dialog.getPlayerName()));
-        dialog.setOnNewGameCallback(() -> {
+        GameOverDialog dialog = new GameOverDialog(playerName, finalScore, bestScore, isNewBest);
+        dialog.setOnPlayCallback(() -> resetGame(playerName));
+        dialog.setOnBackToMenuCallback(() -> {
             setVisible(false);
-            StartLeaderboardDialog startFrame = new StartLeaderboardDialog();
+            StartFrame startFrame = new StartFrame();
             startFrame.setPlayerName(playerName);
             startFrame.setOnPlayCallback(() -> {
                 birdType = BirdType.fromChoice(startFrame.getSelectedBirb());

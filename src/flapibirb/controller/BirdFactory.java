@@ -37,8 +37,14 @@ public class BirdFactory {
                 bird = new BirdGravityDecorator(bird, 1.1);
                 bird = new BirdSpriteDecorator(bird, "assets/images/birds/zhitella.png");
                 break;
+            case COOL_AND_NORMAL:
+                bird = new BirdSpriteDecorator(bird, "assets/images/birds/birbie.png");
+                break;
             case JAY_SERATOWL:
                 bird = new BirdSpriteDecorator(bird, "assets/images/birds/seratowl.png");
+                break;
+            case JUSTIN_BIEBIRB:
+                bird = new BirdSpriteDecorator(bird, "assets/images/birds/justin.png");
                 break;
             default:
                 break;
