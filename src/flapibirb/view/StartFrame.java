@@ -1,5 +1,7 @@
 package flapibirb.view;
 
+import flapibirb.controller.SoundManager;
+
 import javax.swing.*;
 import javax.swing.border.*;
 import javax.swing.event.*;
@@ -166,12 +168,15 @@ public class StartFrame extends JFrame implements ActionListener {
         pnlMain.add(pnlLeaderboard, gbcMainLayout);
 
         // style labels and text field with PressStart2P
+        lblName.setText("Enter name:");
         lblName.setFont(pressStart16);
         lblName.setForeground(borderNavy);
 
+        lblBirbChoice.setText("Choose your Birb:");
         lblBirbChoice.setFont(pressStart16);
         lblBirbChoice.setForeground(borderNavy);
 
+        lblLeaderboard.setText("Leaderboard");
         lblLeaderboard.setFont(pressStart18);
         lblLeaderboard.setForeground(borderNavy);
         lblLeaderboard.setBorder(new EmptyBorder(0, 0, 12, 0));
@@ -239,6 +244,7 @@ public class StartFrame extends JFrame implements ActionListener {
         });
 
         // style Play button and bind birb selection listeners to update stats
+        btnPlay.setText("Start");
         styleGoldRoundedButton(btnPlay, pressStart16, new Insets(14, 56, 14, 56));
 
         JLabel lblSpeciesVal = new JLabel(birbInformation[0][0], SwingConstants.RIGHT);
@@ -841,6 +847,7 @@ public class StartFrame extends JFrame implements ActionListener {
 
         rb.setIcon(createBirbBadgeIcon(defaultSprite, false));
         rb.setSelectedIcon(createBirbBadgeIcon(selectedSprite != null ? selectedSprite : defaultSprite, true));
+        rb.addActionListener(e -> SoundManager.play("select"));
     }
 
     // creates the rounded gold-highlighted badge icon (with top pointer arrow when selected)
