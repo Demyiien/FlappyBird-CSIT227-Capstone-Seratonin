@@ -22,7 +22,7 @@ public class BirdFactory {
             case TJPARROT:
                 bird = new BirdVelocityDecorator(bird, 0.9);
                 bird = new BirdGravityDecorator(bird, 1.1);
-                bird = new BirdSpriteDecorator(bird, "assets/images/birds/tjParrot.png");
+                bird = new BirdSpriteDecorator(bird, "assets/images/birds/tjparrot.png");
                 break;
             case SPARRHOW:
                 bird = new BirdVelocityDecorator(bird, 1.2);

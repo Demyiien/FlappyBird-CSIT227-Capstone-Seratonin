@@ -73,7 +73,7 @@ public class StartFrame extends JFrame implements ActionListener {
     private static final String[][] BIRB_INFORMATION = {
             {"Birbie", "/birds/birbie.png", "/birds/birbie.png", "Normal", "Normal"},
             {"Liyahkeet", "/birds/liyahkeet.png", "/birds/liyahkeet.png", "Fast", "Low"},
-            {"TJ Parrot", "/birds/tjParrot.png", "/birds/tjParrot.png", "Slow", "High"},
+            {"TJ Parrot", "/birds/tjparrot.png", "/birds/tjparrot.png", "Slow", "High"},
             {"Sparrhow", "/birds/sparrhow.png", "/birds/sparrhow.png", "Very Fast", "Normal"},
             {"Damiwren", "/birds/damiwren.png", "/birds/damiwren.png", "Normal", "Very Low"},
             {"Zhitella", "/birds/zhitella.png", "/birds/zhitella.png", "Fast", "High"}

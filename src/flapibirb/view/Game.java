@@ -193,7 +193,8 @@ public class Game extends JFrame {
         MouseAdapter mouseJumpListener = new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
-                if (!isActive() || !bird.isAlive() || !SwingUtilities.isLeftMouseButton(e)) {
+                boolean isJumpClick = SwingUtilities.isLeftMouseButton(e) || SwingUtilities.isRightMouseButton(e);
+                if (!isActive() || !bird.isAlive() || !isJumpClick) {
                     return;
                 }
                 if (!gameTime.isRunning()) {
@@ -204,7 +205,7 @@ public class Game extends JFrame {
 
             @Override
             public void mouseReleased(MouseEvent e) {
-                if (SwingUtilities.isLeftMouseButton(e)) {
+                if (SwingUtilities.isLeftMouseButton(e) || SwingUtilities.isRightMouseButton(e)) {
                     bird.releaseJump();
                 }
             }
