@@ -109,7 +109,7 @@ namespace flappybirb.controller {
 }
 
 GObject <|-- BirdInterface
-BirdType <.. BirdFactory
+BirdTypes <.. BirdFactory
 StartFrame *-- GameInstance
 Game *-- GameInstance
 GameFacade <.. GameInstance
