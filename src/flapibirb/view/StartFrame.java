@@ -1142,6 +1142,7 @@ public class StartFrame extends JFrame implements ActionListener {
     private void showSpecialBirbDialog(Window parent, String birbName, String spritePath) {
         JDialog dialog = new JDialog(parent, "", Dialog.ModalityType.APPLICATION_MODAL);
         dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+        dialog.setUndecorated(true);
 
         JPanel card = new JPanel(new GridBagLayout());
         card.setBackground(cardCream);
