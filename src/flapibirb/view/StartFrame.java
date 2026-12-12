@@ -1,6 +1,5 @@
 package flapibirb.view;
 
-import flapibirb.controller.BirdType;
 import flapibirb.controller.SoundManager;
 
 import javax.swing.*;
@@ -1133,7 +1132,7 @@ public class StartFrame extends JFrame implements ActionListener {
             }
         }
         else if (source == btnCredits) {
-            Credits dialog = new Credits();
+            CreditsDialog dialog = new CreditsDialog();
             dialog.setOnBackToMenuCallback(() -> {
                 dialog.setVisible(false);
             });

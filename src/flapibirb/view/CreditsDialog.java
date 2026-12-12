@@ -3,19 +3,17 @@ package flapibirb.view;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
 import java.util.*;
 
 // Dialog displayed when the birb dies, showing Medal, Score, Best, and action buttons
-public class Credits extends JDialog {
+public class CreditsDialog extends JDialog {
 
     private Runnable onPlayCallback;
     private Runnable onBackToMenuCallback;
 
     // Builds the Game Over UI with the player's medal, score, best score, and 3 buttons
-    public Credits() {
+    public CreditsDialog() {
         String playerName = "joe";
 
         String cleanPlayerName = playerName.trim();
