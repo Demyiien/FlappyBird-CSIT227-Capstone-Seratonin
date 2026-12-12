@@ -6,11 +6,9 @@ public enum BirdType {
     TJPARROT,
     SPARRHOW,
     DAMIWREN,
-    ZHINTELLA,
-    JAY_SERATOWL,
-    JUSTIN_BIEBIRB;
+    ZHINTELLA;
 
-    public static BirdType fromChoice(int choice) {
+    public static BirdType getBirdType(int choice) {
         BirdType[] all = values();
         if (choice >= 1 && choice <= all.length) {
             return all[choice - 1];

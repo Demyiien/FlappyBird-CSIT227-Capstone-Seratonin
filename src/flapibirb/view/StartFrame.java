@@ -1,5 +1,7 @@
 package flapibirb.view;
 
+import flapibirb.controller.SoundManager;
+
 import javax.swing.*;
 import javax.swing.border.*;
 import javax.swing.event.*;
@@ -28,6 +30,7 @@ public class StartFrame extends JFrame implements ActionListener {
     private JRadioButton rbBirb5;
     private JRadioButton rbBirb6;
     private JButton btnPlay;
+    private JButton btnCredits;
     private JLabel lblName;
     private JLabel lblBirbChoice;
     private JLabel lblLeaderboard;
@@ -71,12 +74,12 @@ public class StartFrame extends JFrame implements ActionListener {
             rbBirb6
     };
     private static final String[][] birbInformation = {
-            {"Birbie", "/birds/birbie.png", "/birds/birbie.png", "Normal", "Normal"},
-            {"Liyahkeet", "/birds/liyahkeet.png", "/birds/liyahkeet.png", "Fast", "Low"},
-            {"TJ Parrot", "/birds/tjparrot.png", "/birds/tjparrot.png", "Slow", "High"},
-            {"Sparrhow", "/birds/sparrhow.png", "/birds/sparrhow.png", "Very Fast", "Normal"},
-            {"Damiwren", "/birds/damiwren.png", "/birds/damiwren.png", "Normal", "Very Low"},
-            {"Zhitella", "/birds/zhitella.png", "/birds/zhitella.png", "Fast", "High"}
+            {"Birbie", "/birds/preview/birbie.png", "/birds/preview/birbie.png", "Normal", "Normal"},
+            {"Liyahkeet", "/birds/preview/liyahkeet.png", "/birds/preview/liyahkeet.png", "Fast", "Low"},
+            {"TJ Parrot", "/birds/preview/tjparrot.png", "/birds/preview/tjparrot.png", "Slow", "High"},
+            {"Sparrhow", "/birds/preview/sparrhow.png", "/birds/preview/sparrhow.png", "Very Fast", "Normal"},
+            {"Damiwren", "/birds/preview/damiwren.png", "/birds/preview/damiwren.png", "Normal", "Very Low"},
+            {"Zhitella", "/birds/preview/zhitella.png", "/birds/preview/zhitella.png", "Fast", "High"}
     };
     private static final String[][] specialBirbs = {
             {"Jay Seratowl", "/birds/seratowl.png"},
@@ -98,7 +101,7 @@ public class StartFrame extends JFrame implements ActionListener {
     private static final int maxEntries = 100;
 
     private static String lastSelectedBirbName = birbInformation[0][0];
-    private int activeSpecialBirb = 0;
+    private int selectedBirbSprite = 0;
     private static final Map<String, ImageIcon> birbTableIcons = new HashMap<>();
 
     
@@ -166,12 +169,15 @@ public class StartFrame extends JFrame implements ActionListener {
         pnlMain.add(pnlLeaderboard, gbcMainLayout);
 
         // style labels and text field with PressStart2P
+        lblName.setText("Enter name:");
         lblName.setFont(pressStart16);
         lblName.setForeground(borderNavy);
 
+        lblBirbChoice.setText("Choose your Birb:");
         lblBirbChoice.setFont(pressStart16);
         lblBirbChoice.setForeground(borderNavy);
 
+        lblLeaderboard.setText("Leaderboard");
         lblLeaderboard.setFont(pressStart18);
         lblLeaderboard.setForeground(borderNavy);
         lblLeaderboard.setBorder(new EmptyBorder(0, 0, 12, 0));
@@ -239,7 +245,11 @@ public class StartFrame extends JFrame implements ActionListener {
         });
 
         // style Play button and bind birb selection listeners to update stats
-        styleGoldRoundedButton(btnPlay, pressStart16, new Insets(14, 56, 14, 56));
+        btnPlay.setText("Start");
+        styleGoldRoundedButton(btnPlay, pressStart16, new Insets(14, 136, 14, 136));
+
+        btnCredits.setText("Credits");
+        styleGoldRoundedButton(btnCredits, pressStart16, new Insets(14, 120, 14, 120));
 
         JLabel lblSpeciesVal = new JLabel(birbInformation[0][0], SwingConstants.RIGHT);
         JLabel lblSpeedVal = new JLabel(birbInformation[0][3].toUpperCase(), SwingConstants.RIGHT);
@@ -356,6 +366,12 @@ public class StartFrame extends JFrame implements ActionListener {
         gbcStart.insets = new Insets(0, 0, 12, 0);
         pnlStart.add(btnPlay, gbcStart);
 
+        gbcStart.gridy = 9;
+        gbcStart.weighty = 0.0;
+        gbcStart.fill = GridBagConstraints.NONE;
+        gbcStart.insets = new Insets(0, 0, 12, 0);
+        pnlStart.add(btnCredits, gbcStart);
+
         // leaderboard table setup (Rank, Birb, Name, Score — non-selectable and non-focusable)
         configureLeaderboardTable(tblLeaderboard);
         loadTop10();
@@ -369,6 +385,7 @@ public class StartFrame extends JFrame implements ActionListener {
         rbBirb5.setName("rbBirb5");
         rbBirb6.setName("rbBirb6");
         btnPlay.setName("btnPlay");
+        btnCredits.setName("btnCredits");
         lblName.setName("lblName");
         lblBirbChoice.setName("lblBirbChoice");
         lblLeaderboard.setName("lblLeaderboard");
@@ -376,6 +393,8 @@ public class StartFrame extends JFrame implements ActionListener {
 
         btnPlay.addActionListener(this);
         tfName.addActionListener(e -> btnPlay.doClick());
+
+        btnCredits.addActionListener(this);
 
         // keyboard navigation: left/right arrows cycle birbs, enter starts the game
         InputMap im = pnlMain.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
@@ -422,19 +441,18 @@ public class StartFrame extends JFrame implements ActionListener {
     }
 
     // returns the display name for a birb index (1..6 normal, 7..8 special)
-    public static String getBirbName(int birbIndex) {
-        if (birbIndex >= 1 && birbIndex <= birbInformation.length) {
-            return birbInformation[birbIndex - 1][0];
+    public static String getBirbName(int birbIdx, int specialIdx) {
+        if (specialIdx != 0) {
+            return specialBirbs[specialIdx - 1][0];
         }
-        int specialIdx = birbIndex - birbInformation.length - 1;
-        if (specialIdx >= 0 && specialIdx < specialBirbs.length) {
-            return specialBirbs[specialIdx][0];
+        if (birbIdx >= 1 && birbIdx <= birbInformation.length) {
+            return birbInformation[birbIdx - 1][0];
         }
         return birbInformation[0][0];
     }
 
     public String getSelectedBirbName() {
-        return getBirbName(getSelectedBirb());
+        return getBirbName(getSelectedBirb(), getSelectedBirbSprite());
     }
 
     // looks up the cached 24x24 birb icon by species name (falls back to default birb)
@@ -488,7 +506,6 @@ public class StartFrame extends JFrame implements ActionListener {
     }
 
     public int getSelectedBirb() {
-        if (activeSpecialBirb != 0) return activeSpecialBirb;
         if (rbBirb1.isSelected()) return 1;
         if (rbBirb2.isSelected()) return 2;
         if (rbBirb3.isSelected()) return 3;
@@ -497,6 +514,8 @@ public class StartFrame extends JFrame implements ActionListener {
         if (rbBirb6.isSelected()) return 6;
         return 1;
     }
+
+    public int getSelectedBirbSprite() { return selectedBirbSprite; }
 
     public boolean isStarted() {
         return started;
@@ -516,18 +535,29 @@ public class StartFrame extends JFrame implements ActionListener {
 
     // shows a confirmation dialog asking "Are you sure you want to exit?" with Exit and Cancel buttons.
     public static void showExitConfirmation(Window parent) {
-        showThemedDialog(parent, "Leave Game", "Are you sure you want to exit?", "Exit", () -> System.exit(0), "Cancel");
+        showThemedDialog(
+                parent,
+                "Leave Game",
+                "Are you sure you want to exit?",
+                "Exit",
+                () -> System.exit(0),
+                "Cancel",
+                true);
     }
 
     // shows a themed alert dialog with a single centered "OK" button.
     private static void showThemedAlert(Window parent, String title, String message) {
-        showThemedDialog(parent, title, message, "OK", null, null);
+        showThemedDialog(parent, title, message, "OK", null, null, false);
     }
 
     // shared modal dialog builder for themed alerts and confirmation prompts
     static void showThemedDialog(Window parent, String title, String message,
                                  String primaryText, Runnable onPrimary, String secondaryText) {
+    private static void showThemedDialog(Window parent, String title, String message,
+                                         String primaryText, Runnable onPrimary, String secondaryText,
+                                         boolean borderless) {
         JDialog dialog = new JDialog(parent, title, Dialog.ModalityType.APPLICATION_MODAL);
+        dialog.setUndecorated(borderless);
         dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
 
         JPanel card = new JPanel(new BorderLayout(0, 20));
@@ -596,8 +626,8 @@ public class StartFrame extends JFrame implements ActionListener {
         writeScore(playerName, score, lastSelectedBirbName);
     }
 
-    public static void writeScore(String playerName, int score, int selectedBirb) {
-        writeScore(playerName, score, getBirbName(selectedBirb));
+    public static void writeScore(String playerName, int score, int selectedBirb, int selectedBirbSprite) {
+        writeScore(playerName, score, getBirbName(selectedBirb, selectedBirbSprite));
     }
 
     public static void writeScore(String playerName, int score, String birbName) {
@@ -841,6 +871,7 @@ public class StartFrame extends JFrame implements ActionListener {
 
         rb.setIcon(createBirbBadgeIcon(defaultSprite, false));
         rb.setSelectedIcon(createBirbBadgeIcon(selectedSprite != null ? selectedSprite : defaultSprite, true));
+        rb.addActionListener(e -> SoundManager.play("select"));
     }
 
     // creates the rounded gold-highlighted badge icon (with top pointer arrow when selected)
@@ -1089,10 +1120,11 @@ public class StartFrame extends JFrame implements ActionListener {
                 return;
             }
 
-            activeSpecialBirb = resolveSpecialBirb(playerName);
-            if (activeSpecialBirb == 7) {
+            selectedBirbSprite = resolveSpecialBirb(playerName);
+            if (selectedBirbSprite == 1) {
                 showSpecialBirbDialog(this, specialBirbs[0][0], specialBirbs[0][1]);
-            } else if (activeSpecialBirb == 8) {
+
+            } else if (selectedBirbSprite == 2) {
                 showSpecialBirbDialog(this, specialBirbs[1][0], specialBirbs[1][1]);
             }
             lastSelectedBirbName = getSelectedBirbName();
@@ -1103,9 +1135,14 @@ public class StartFrame extends JFrame implements ActionListener {
                 onPlayCallback.run();
             }
         }
+        else if (source == btnCredits) {
+            CreditsDialog dialog = new CreditsDialog();
+            dialog.setOnBackToMenuCallback(() -> dialog.setVisible(false));
+            dialog.setVisible(true);
+        }
     }
 
-    // checks if the player's name unlocks Jay SeratOwl (7) or Justin Biebirb (8), preferring whichever appears first
+    // checks if the player's name unlocks Jay SeratOwl (1) or Justin Biebirb (2), preferring whichever appears first
     private int resolveSpecialBirb(String playerName) {
         if (playerName == null) return 0;
         String lower = playerName.toLowerCase();
@@ -1113,10 +1150,10 @@ public class StartFrame extends JFrame implements ActionListener {
         int justinIdx = earliestKeywordIndex(lower, justinKeywords);
 
         if (jayIdx >= 0 && justinIdx >= 0) {
-            return (jayIdx <= justinIdx) ? 7 : 8;
+            return (jayIdx <= justinIdx) ? 1 : 2;
         }
-        if (jayIdx >= 0) return 7;
-        if (justinIdx >= 0) return 8;
+        if (jayIdx >= 0) return 1;
+        if (justinIdx >= 0) return 2;
         return 0;
     }
 
@@ -1135,6 +1172,7 @@ public class StartFrame extends JFrame implements ActionListener {
     private void showSpecialBirbDialog(Window parent, String birbName, String spritePath) {
         JDialog dialog = new JDialog(parent, "", Dialog.ModalityType.APPLICATION_MODAL);
         dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+        dialog.setUndecorated(true);
 
         JPanel card = new JPanel(new GridBagLayout());
         card.setBackground(cardCream);
