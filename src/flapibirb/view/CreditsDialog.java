@@ -9,7 +9,6 @@ import java.util.*;
 // Dialog displayed when the birb dies, showing Medal, Score, Best, and action buttons
 public class CreditsDialog extends JDialog {
 
-    private Runnable onPlayCallback;
     private Runnable onBackToMenuCallback;
 
     // Builds the Game Over UI with the player's medal, score, best score, and 3 buttons
