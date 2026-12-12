@@ -124,6 +124,7 @@ GObject <|-- BirdInterface
 BirdType <.. BirdFactory
 BirdSpriteType <.. BirdFactory
 StartFrame *-- GameInstance
+CreditsDialog *.. StartFrame
 Game *-- GameInstance
 GameFacade <.. GameInstance
 Game <.. GameTime
