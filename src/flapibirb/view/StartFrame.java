@@ -1135,9 +1135,7 @@ public class StartFrame extends JFrame implements ActionListener {
         }
         else if (source == btnCredits) {
             CreditsDialog dialog = new CreditsDialog();
-            dialog.setOnBackToMenuCallback(() -> {
-                dialog.setVisible(false);
-            });
+            dialog.setOnBackToMenuCallback(() -> dialog.setVisible(false));
             dialog.setVisible(true);
         }
     }
