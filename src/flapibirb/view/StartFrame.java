@@ -1,5 +1,6 @@
 package flapibirb.view;
 
+import flapibirb.controller.BirdType;
 import flapibirb.controller.SoundManager;
 
 import javax.swing.*;
@@ -30,6 +31,7 @@ public class StartFrame extends JFrame implements ActionListener {
     private JRadioButton rbBirb5;
     private JRadioButton rbBirb6;
     private JButton btnPlay;
+    private JButton btnCredits;
     private JLabel lblName;
     private JLabel lblBirbChoice;
     private JLabel lblLeaderboard;
@@ -245,7 +247,10 @@ public class StartFrame extends JFrame implements ActionListener {
 
         // style Play button and bind birb selection listeners to update stats
         btnPlay.setText("Start");
-        styleGoldRoundedButton(btnPlay, pressStart16, new Insets(14, 56, 14, 56));
+        styleGoldRoundedButton(btnPlay, pressStart16, new Insets(14, 136, 14, 136));
+
+        btnCredits.setText("Credits");
+        styleGoldRoundedButton(btnCredits, pressStart16, new Insets(14, 120, 14, 120));
 
         JLabel lblSpeciesVal = new JLabel(birbInformation[0][0], SwingConstants.RIGHT);
         JLabel lblSpeedVal = new JLabel(birbInformation[0][3].toUpperCase(), SwingConstants.RIGHT);
@@ -362,6 +367,12 @@ public class StartFrame extends JFrame implements ActionListener {
         gbcStart.insets = new Insets(0, 0, 12, 0);
         pnlStart.add(btnPlay, gbcStart);
 
+        gbcStart.gridy = 9;
+        gbcStart.weighty = 0.0;
+        gbcStart.fill = GridBagConstraints.NONE;
+        gbcStart.insets = new Insets(0, 0, 12, 0);
+        pnlStart.add(btnCredits, gbcStart);
+
         // leaderboard table setup (Rank, Birb, Name, Score — non-selectable and non-focusable)
         configureLeaderboardTable(tblLeaderboard);
         loadTop10();
@@ -375,6 +386,7 @@ public class StartFrame extends JFrame implements ActionListener {
         rbBirb5.setName("rbBirb5");
         rbBirb6.setName("rbBirb6");
         btnPlay.setName("btnPlay");
+        btnCredits.setName("btnCredits");
         lblName.setName("lblName");
         lblBirbChoice.setName("lblBirbChoice");
         lblLeaderboard.setName("lblLeaderboard");
@@ -382,6 +394,8 @@ public class StartFrame extends JFrame implements ActionListener {
 
         btnPlay.addActionListener(this);
         tfName.addActionListener(e -> btnPlay.doClick());
+
+        btnCredits.addActionListener(this);
 
         // keyboard navigation: left/right arrows cycle birbs, enter starts the game
         InputMap im = pnlMain.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
@@ -522,17 +536,25 @@ public class StartFrame extends JFrame implements ActionListener {
 
     // shows a confirmation dialog asking "Are you sure you want to exit?" with Exit and Cancel buttons.
     public static void showExitConfirmation(Window parent) {
-        showThemedDialog(parent, "Leave Game", "Are you sure you want to exit?", "Exit", () -> System.exit(0), "Cancel");
+        showThemedDialog(
+                parent,
+                "Leave Game",
+                "Are you sure you want to exit?",
+                "Exit",
+                () -> System.exit(0),
+                "Cancel",
+                true);
     }
 
     // shows a themed alert dialog with a single centered "OK" button.
     private static void showThemedAlert(Window parent, String title, String message) {
-        showThemedDialog(parent, title, message, "OK", null, null);
+        showThemedDialog(parent, title, message, "OK", null, null, false);
     }
 
     // shared modal dialog builder for themed alerts and confirmation prompts
     private static void showThemedDialog(Window parent, String title, String message,
-                                         String primaryText, Runnable onPrimary, String secondaryText) {
+                                         String primaryText, Runnable onPrimary, String secondaryText,
+                                         boolean borderless) {
         JDialog dialog = new JDialog(parent, title, Dialog.ModalityType.APPLICATION_MODAL);
         dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
 
@@ -1109,6 +1131,13 @@ public class StartFrame extends JFrame implements ActionListener {
             if (onPlayCallback != null) {
                 onPlayCallback.run();
             }
+        }
+        else if (source == btnCredits) {
+            Credits dialog = new Credits();
+            dialog.setOnBackToMenuCallback(() -> {
+                dialog.setVisible(false);
+            });
+            dialog.setVisible(true);
         }
     }
 
