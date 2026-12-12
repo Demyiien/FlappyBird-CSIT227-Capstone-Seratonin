@@ -42,32 +42,64 @@ public class BirdFactory {
             case DEFAULT_SKIN:
                 switch (type) {
                     case LIYAHKEET:
-                        bird = new BirdSpriteDecorator(bird, "assets/images/birds/liyahkeet.png");
+                        bird = new BirdSpriteDecorator(
+                                bird,
+                                "assets/images/birds/liyahkeet.png",
+                                "assets/images/birds/dead/liyahkeet.png"
+                                );
                         break;
                     case TJPARROT:
-                        bird = new BirdSpriteDecorator(bird, "assets/images/birds/tjparrot.png");
+                        bird = new BirdSpriteDecorator(
+                                bird,
+                                "assets/images/birds/tjparrot.png",
+                                "assets/images/birds/dead/tjparrot.png"
+                        );
                         break;
                     case SPARRHOW:
-                        bird = new BirdSpriteDecorator(bird, "assets/images/birds/sparrhow.png");
+                        bird = new BirdSpriteDecorator(
+                                bird,
+                                "assets/images/birds/sparrhow.png",
+                                "assets/images/birds/dead/sparrhow.png"
+                        );
                         break;
                     case DAMIWREN:
-                        bird = new BirdSpriteDecorator(bird, "assets/images/birds/damiwren.png");
+                        bird = new BirdSpriteDecorator(
+                                bird,
+                                "assets/images/birds/damiwren.png",
+                                "assets/images/birds/dead/damiwren.png"
+                        );
                         break;
                     case ZHINTELLA:
-                        bird = new BirdSpriteDecorator(bird, "assets/images/birds/zhitella.png");
+                        bird = new BirdSpriteDecorator(
+                                bird,
+                                "assets/images/birds/zhitella.png",
+                                "assets/images/birds/zhitella.png"
+                        );
                         break;
                     case COOL_AND_NORMAL:
-                        bird = new BirdSpriteDecorator(bird, "assets/images/birds/birbie.png");
+                        bird = new BirdSpriteDecorator(
+                                bird,
+                                "assets/images/birds/birbie.png",
+                                "assets/images/birds/dead/birbie.png"
+                        );
                         break;
                     default:
                         break;
                 }
                 break;
             case JAY_SERATOWL:
-                bird = new BirdSpriteDecorator(bird, "assets/images/birds/seratowl.png");
+                bird = new BirdSpriteDecorator(
+                        bird,
+                        "assets/images/birds/seratowl.png",
+                        "assets/images/birds/dead/seratowl.png"
+                );
                 break;
             case JUSTIN_BIEBIRB:
-                bird = new BirdSpriteDecorator(bird, "assets/images/birds/justin.png");
+                bird = new BirdSpriteDecorator(
+                        bird,
+                        "assets/images/birds/justin.png",
+                        "assets/images/birds/dead/justin.png"
+                );
                 break;
             default:
                 break;
