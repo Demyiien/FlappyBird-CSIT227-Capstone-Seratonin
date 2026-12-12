@@ -34,8 +34,8 @@ public class Pipe implements GObject {
     private final ImageIcon[] pipeTopIcons;
     private final ImageIcon[] pipeBottomIcons;
 
-    public Pipe(int startCol, int totalRows, int cellSize) {
-        width = RANDOM.nextInt(2, 5);
+    public Pipe(int startCol, int totalRows, int cellSize, int maxWidth) {
+        width = RANDOM.nextInt(2, maxWidth+1);
         height = RANDOM.nextInt(9, 12);
 
         pipeX = startCol;

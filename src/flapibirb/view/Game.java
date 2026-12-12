@@ -460,8 +460,8 @@ public class Game extends JFrame {
         requestFocus();
     }
 
-    public void addPipe() {
-        pipes.add(new Pipe(cols + 1 + getCameraX(), gameRows, cellSize));
+    public void addPipe(int max) {
+        pipes.add(new Pipe(cols + 1 + getCameraX(), gameRows, cellSize, max));
     }
 
     public void addGroundObject() {
