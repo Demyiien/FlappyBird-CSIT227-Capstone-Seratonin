@@ -9,7 +9,7 @@ import java.awt.image.BufferedImage;
 
 public class Bird implements BirdInterface {
 
-    private static final String DEFAULT_SPRITE = "assets/images/birds/flappy-icon.png";
+    private static final String DEFAULT_SPRITE = "assets/images/birds/birbie.png";
 
     private Point pos;
     private final String name;
@@ -33,6 +33,7 @@ public class Bird implements BirdInterface {
     private boolean canJump = true;
 
     private BufferedImage baseBirdImage;
+    private BufferedImage deadBirdImage;
     private double rotationAngle = 0.0;
     private int lastRenderedAngle = Integer.MIN_VALUE;
 
@@ -89,6 +90,17 @@ public class Bird implements BirdInterface {
             return;
         }
         baseBirdImage = loaded;
+        lastRenderedAngle = Integer.MIN_VALUE;
+        updateRotatedIcons(rotationAngle);
+    }
+
+    public void setDeadSprite(String imagePath) {
+        BufferedImage loaded = loadSprite(imagePath);
+        if (loaded == null) {
+            System.err.println("can't load sprite: " + imagePath);
+            return;
+        }
+        deadBirdImage = loaded;
         lastRenderedAngle = Integer.MIN_VALUE;
         updateRotatedIcons(rotationAngle);
     }
@@ -192,6 +204,7 @@ public class Bird implements BirdInterface {
 
     @Override
     public void die() {
+        baseBirdImage = deadBirdImage;
         SoundManager.play("hit");
         SoundManager.play("die");
         isAlive = false;
