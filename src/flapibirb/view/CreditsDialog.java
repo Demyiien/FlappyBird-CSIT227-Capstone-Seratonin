@@ -13,9 +13,6 @@ public class CreditsDialog extends JDialog {
 
     // Builds the Game Over UI with the player's medal, score, best score, and 3 buttons
     public CreditsDialog() {
-        String playerName = "joe";
-
-        String cleanPlayerName = playerName.trim();
         Image bgImage = StartFrame.loadBackgroundImage();
         BufferedImage imgBanner = StartFrame.createSolidFlappyBanner("Credits", StartFrame.flappyBirby105);
 
