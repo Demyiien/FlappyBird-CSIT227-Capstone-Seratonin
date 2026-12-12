@@ -33,4 +33,25 @@ public class SoundManager {
         clip.setFramePosition(0); // rewind to start
         clip.start();
     }
+
+    public static void loop(String name) {
+        Clip clip = clips.get(name);
+        if (clip == null) return;
+
+        if (clip.isRunning()) {
+            clip.stop();
+        }
+        clip.setFramePosition(0);
+        clip.loop(Clip.LOOP_CONTINUOUSLY);
+    }
+
+    public static void stop(String name) {
+        Clip clip = clips.get(name);
+        if (clip == null) return;
+
+        if (clip.isRunning()) {
+            clip.stop();
+        }
+        clip.setFramePosition(0);
+    }
 }
