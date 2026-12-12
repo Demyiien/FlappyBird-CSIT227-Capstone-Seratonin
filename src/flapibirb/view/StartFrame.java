@@ -1,6 +1,5 @@
 package flapibirb.view;
 
-import flapibirb.controller.BirdType;
 import flapibirb.controller.SoundManager;
 
 import javax.swing.*;
@@ -556,6 +555,7 @@ public class StartFrame extends JFrame implements ActionListener {
                                          String primaryText, Runnable onPrimary, String secondaryText,
                                          boolean borderless) {
         JDialog dialog = new JDialog(parent, title, Dialog.ModalityType.APPLICATION_MODAL);
+        dialog.setUndecorated(borderless);
         dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
 
         JPanel card = new JPanel(new BorderLayout(0, 20));
@@ -1133,7 +1133,7 @@ public class StartFrame extends JFrame implements ActionListener {
             }
         }
         else if (source == btnCredits) {
-            Credits dialog = new Credits();
+            CreditsDialog dialog = new CreditsDialog();
             dialog.setOnBackToMenuCallback(() -> {
                 dialog.setVisible(false);
             });
