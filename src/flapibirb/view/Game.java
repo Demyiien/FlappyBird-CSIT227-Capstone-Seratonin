@@ -182,6 +182,9 @@ public class Game extends JFrame {
                 if (e.getID() == KeyEvent.KEY_PRESSED) {
                     if (!gameTime.isRunning()) {
                         gameTime.start();
+                        if (birdSprite == BirdSpriteType.JUSTIN_BIEBIRB) {
+                            SoundManager.loop("beibirb-playing");
+                        }
                     }
                     bird.jump();
                     return true;
@@ -203,6 +206,9 @@ public class Game extends JFrame {
                 }
                 if (!gameTime.isRunning()) {
                     gameTime.start();
+                    if (birdSprite == BirdSpriteType.JUSTIN_BIEBIRB) {
+                        SoundManager.loop("beibirb-playing");
+                    }
                 }
                 bird.jump();
             }
@@ -219,6 +225,8 @@ public class Game extends JFrame {
 
         // Fallback sound loading when Game is constructed directly without GameFacade
         if (facade == null) {
+            SoundManager.load("beibirb-select", "assets/sounds/beibirb-select.wav");
+            SoundManager.load("beibirb-playing", "assets/sounds/beibirb-playing.wav");
             SoundManager.load("fly", "assets/sounds/flappy-bird-fly.wav");
             SoundManager.load("point", "assets/sounds/flappy-bird-point.wav");
             SoundManager.load("hit", "assets/sounds/flappy-bird-die-punch.wav");
@@ -396,6 +404,7 @@ public class Game extends JFrame {
     }
 
     public void stopGameLoop() {
+        SoundManager.stop("beibirb-playing");
         if (gameTime != null) {
             gameTime.stop();
         }
