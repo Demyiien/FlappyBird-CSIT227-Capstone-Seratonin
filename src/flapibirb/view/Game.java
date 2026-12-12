@@ -96,7 +96,6 @@ public class Game extends JFrame {
         setOpacity(1);
         setBackground(new Color(136, 214, 255));
         setMinimumSize(new Dimension(64 * cellSize, gameRows * cellSize));
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setExtendedState(JFrame.MAXIMIZED_BOTH);
         setLocationRelativeTo(null);
 
