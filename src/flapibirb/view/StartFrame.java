@@ -101,7 +101,7 @@ public class StartFrame extends JFrame implements ActionListener {
     private static final int maxEntries = 100;
 
     private static String lastSelectedBirbName = birbInformation[0][0];
-    private int activeSpecialBirb = 0;
+    private int selectedBirbSprite = 0;
     private static final Map<String, ImageIcon> birbTableIcons = new HashMap<>();
 
     
@@ -441,19 +441,18 @@ public class StartFrame extends JFrame implements ActionListener {
     }
 
     // returns the display name for a birb index (1..6 normal, 7..8 special)
-    public static String getBirbName(int birbIndex) {
-        if (birbIndex >= 1 && birbIndex <= birbInformation.length) {
-            return birbInformation[birbIndex - 1][0];
+    public static String getBirbName(int birbIdx, int specialIdx) {
+        if (specialIdx != 0) {
+            return specialBirbs[specialIdx - 1][0];
         }
-        int specialIdx = birbIndex - birbInformation.length - 1;
-        if (specialIdx >= 0 && specialIdx < specialBirbs.length) {
-            return specialBirbs[specialIdx][0];
+        if (birbIdx >= 1 && birbIdx <= birbInformation.length) {
+            return birbInformation[birbIdx - 1][0];
         }
         return birbInformation[0][0];
     }
 
     public String getSelectedBirbName() {
-        return getBirbName(getSelectedBirb());
+        return getBirbName(getSelectedBirb(), getSelectedBirbSprite());
     }
 
     // looks up the cached 24x24 birb icon by species name (falls back to default birb)
@@ -507,7 +506,6 @@ public class StartFrame extends JFrame implements ActionListener {
     }
 
     public int getSelectedBirb() {
-        if (activeSpecialBirb != 0) return activeSpecialBirb;
         if (rbBirb1.isSelected()) return 1;
         if (rbBirb2.isSelected()) return 2;
         if (rbBirb3.isSelected()) return 3;
@@ -516,6 +514,8 @@ public class StartFrame extends JFrame implements ActionListener {
         if (rbBirb6.isSelected()) return 6;
         return 1;
     }
+
+    public int getSelectedBirbSprite() { return selectedBirbSprite; }
 
     public boolean isStarted() {
         return started;
@@ -624,8 +624,8 @@ public class StartFrame extends JFrame implements ActionListener {
         writeScore(playerName, score, lastSelectedBirbName);
     }
 
-    public static void writeScore(String playerName, int score, int selectedBirb) {
-        writeScore(playerName, score, getBirbName(selectedBirb));
+    public static void writeScore(String playerName, int score, int selectedBirb, int selectedBirbSprite) {
+        writeScore(playerName, score, getBirbName(selectedBirb, selectedBirbSprite));
     }
 
     public static void writeScore(String playerName, int score, String birbName) {
@@ -1118,10 +1118,11 @@ public class StartFrame extends JFrame implements ActionListener {
                 return;
             }
 
-            activeSpecialBirb = resolveSpecialBirb(playerName);
-            if (activeSpecialBirb == 7) {
+            selectedBirbSprite = resolveSpecialBirb(playerName);
+            if (selectedBirbSprite == 1) {
                 showSpecialBirbDialog(this, specialBirbs[0][0], specialBirbs[0][1]);
-            } else if (activeSpecialBirb == 8) {
+
+            } else if (selectedBirbSprite == 2) {
                 showSpecialBirbDialog(this, specialBirbs[1][0], specialBirbs[1][1]);
             }
             lastSelectedBirbName = getSelectedBirbName();
@@ -1141,7 +1142,7 @@ public class StartFrame extends JFrame implements ActionListener {
         }
     }
 
-    // checks if the player's name unlocks Jay SeratOwl (7) or Justin Biebirb (8), preferring whichever appears first
+    // checks if the player's name unlocks Jay SeratOwl (1) or Justin Biebirb (2), preferring whichever appears first
     private int resolveSpecialBirb(String playerName) {
         if (playerName == null) return 0;
         String lower = playerName.toLowerCase();
@@ -1149,10 +1150,10 @@ public class StartFrame extends JFrame implements ActionListener {
         int justinIdx = earliestKeywordIndex(lower, justinKeywords);
 
         if (jayIdx >= 0 && justinIdx >= 0) {
-            return (jayIdx <= justinIdx) ? 7 : 8;
+            return (jayIdx <= justinIdx) ? 1 : 2;
         }
-        if (jayIdx >= 0) return 7;
-        if (justinIdx >= 0) return 8;
+        if (jayIdx >= 0) return 1;
+        if (justinIdx >= 0) return 2;
         return 0;
     }
 
