@@ -11,6 +11,7 @@ public class GameFacade {
 
     private String playerName;
     private int selectedBirb = 1;
+    private int selectedSprite = 0;
     private Game game;
     private boolean soundsLoaded = false;
     private boolean gameEnded = false;
@@ -31,6 +32,7 @@ public class GameFacade {
         dialog.setOnPlayCallback(() -> {
             playerName = dialog.getPlayerName();
             selectedBirb = dialog.getSelectedBirb();
+            selectedSprite = dialog.getSelectedBirbSprite();
 
             if (playerName.isEmpty() || selectedBirb < 1 || selectedBirb > 8) {
                 JOptionPane.showMessageDialog(null, "Please enter a valid name and pick a bird.");
@@ -38,7 +40,7 @@ public class GameFacade {
             }
 
             gameEnded = false;
-            game = GameInstance.getInstanceOfGame(playerName, selectedBirb, this);
+            game = GameInstance.getInstanceOfGame(playerName, selectedBirb, selectedSprite, this);
             game.setVisible(true);
         });
         dialog.setVisible(true);

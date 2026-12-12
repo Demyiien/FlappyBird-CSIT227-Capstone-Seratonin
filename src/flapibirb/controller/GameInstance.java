@@ -26,9 +26,9 @@ public class GameInstance {
         return GInstance;
     }
 
-    public static Game getInstanceOfGame(String playerName, int selectedBirb, GameFacade facade) {
+    public static Game getInstanceOfGame(String playerName, int selectedBirb, int selectedSprite, GameFacade facade) {
         if (GInstance == null) {
-            GInstance = new Game(playerName, selectedBirb, facade);
+            GInstance = new Game(playerName, selectedBirb, selectedSprite, facade);
         }
         return GInstance;
     }
