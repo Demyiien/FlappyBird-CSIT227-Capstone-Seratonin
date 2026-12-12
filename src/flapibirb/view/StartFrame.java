@@ -555,6 +555,7 @@ public class StartFrame extends JFrame implements ActionListener {
                                          String primaryText, Runnable onPrimary, String secondaryText,
                                          boolean borderless) {
         JDialog dialog = new JDialog(parent, title, Dialog.ModalityType.APPLICATION_MODAL);
+        dialog.setUndecorated(borderless);
         dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
 
         JPanel card = new JPanel(new BorderLayout(0, 20));
