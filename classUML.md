@@ -14,6 +14,7 @@ namespace controller {
         + setRotationAngle(double) void
         + getRotationAngle() double
         + setSprite(String) void
+        + setDeadSprite(String) void
         + getRow() int
         + setRow(int) void
         + getCol() int
@@ -45,7 +46,7 @@ namespace controller {
         + getWidth() int
     }
     
-    class BirdTypes {
+    class BirdType {
         <<enumeration>>
         COOL_AND_NORMAL
         LIYAHKEET
@@ -55,7 +56,15 @@ namespace controller {
         ZHINTELLA
         JAY_SERATOWL
         JUSTIN_BIEBIRB
-        + fromChoice(int) BirdType$
+        + getBirdType(int) BirdType$
+    }
+    
+    class BirdSpriteType {
+        <<enumeration>>
+        DEFAULT_SKIN
+        JAY_SERATOWL
+        JUSTIN_BIEBIRB
+        + getBirdSprite(int) BirdSpriteType$
     }
 
     class BirdFactory {
@@ -66,6 +75,7 @@ namespace controller {
     class GameFacade {
         - playerName: String
         - selectedBirb: int
+        - selectedSprite: int
         - game: Game
         - soundsLoaded: boolean
         - gameEnded: boolean
@@ -82,7 +92,7 @@ namespace controller {
         - GameInstance()
         + getInstanceOfSLD() StartFrame$
         + getInstanceOfGame() Game$
-        + getInstanceOfGame(String, int, GameFacade) Game$
+        + getInstanceOfGame(String, int, int, GameFacade) Game$
         + clearGameInstance() void$
     }
 
@@ -99,6 +109,8 @@ namespace controller {
         + isRunning() boolean
         + stop() void
         + reset() void
+        + getSpeed(int) int
+        + getMaximumWidth(int) int
     }
 
     class SoundManager {
@@ -109,11 +121,13 @@ namespace controller {
 }
 
 GObject <|-- BirdInterface
-BirdTypes <.. BirdFactory
+BirdType <.. BirdFactory
+BirdSpriteType <.. BirdFactory
 StartFrame *-- GameInstance
 Game *-- GameInstance
 GameFacade <.. GameInstance
 Game <.. GameTime
+Scoreboard <.. GameTime
 SoundManager <.. Game
 SoundManager <.. GameTime
 SoundManager <.. GameFacade
@@ -138,7 +152,7 @@ namespace controller.decorator {
     }
 
     class BirdSpriteDecorator {
-        + BirdSpriteDecorator(BirdInterface, String)
+        + BirdSpriteDecorator(BirdInterface, String, String)
     }
 }
 
@@ -212,6 +226,7 @@ namespace model {
         - cellSize: int
         - canJump: boolean
         - baseBirdImage: BufferedImage
+        - deadBirdImage: BufferedImage
         - rotationAngle: double
         - lastRenderedAngle: int
         - upperLeftIcon, upperRightIcon, lowerLeftIcon, lowerRightIcon: ImageIcon
@@ -220,6 +235,7 @@ namespace model {
         + Bird(String, Point, int)
         - loadSprite(String) BufferedImage
         + setSprite(String) void
+        + setDeadSprite(String) void
         - updateRotatedIcons(double) void
         + jump(): boolean
         + updatePhysics(int) void
@@ -307,6 +323,7 @@ namespace view {
         - bird: BirdInterface
         - playerName: String
         - birdType: BirdType
+        - birdSpriteType: BirdSpriteType
         - pipes: ArrayList<Pipe>
         - skyObjects: ArrayList<SkyObject>
         - groundObjects: ArrayList<GroundObject>
@@ -316,11 +333,11 @@ namespace view {
         - gameTime: GameTime
         - gameOverShown: boolean
         - facade: GameFacade
-        - selectedBirb: int
+        - selectedBirb, selectedSprite: int
         - keyDispatcher: KeyEventDispatcher
         - RANDOM: Random$
         + Game()
-        + Game(String, int, GameFacade)
+        + Game(String, int, int, GameFacade)
         - loadScoreFont() void
         + initializeTable() void
         + initializeBackground() void
@@ -362,6 +379,7 @@ namespace view {
         - birb5rb: JRadioButton
         - birb6rb: JRadioButton
         - playButton: JButton
+        - creditsButton: JButton
         - nameLabel, birbChoiceLabel, leaderboardLabel: JLabel
         - tblLeaderboard: JTable
         - rbBirbButtons: JRadioButton[]
@@ -375,11 +393,11 @@ namespace view {
         - LEADERBOARD_FILE: String$
         - maxEntries: int$
         - lastSelectedBirbName: String  (static)
-        - activeSpecialBirb: int
+        - selectedBirbSprite: int
         - BIRB_TABLE_ICONS: Map<String, ImageIcon>$
 
         + StartFrame()
-        + getBirbName(int) String$
+        + getBirbName(int, int) String$
         + getSelectedBirbName() String
         - getBirbIconByName(String) ImageIcon$
         + getPlayerName() String
@@ -387,14 +405,15 @@ namespace view {
         + getBestScore() int$
         + getBestScore(String) int$
         + getSelectedBirb() int
+        + getSelectedBirbSprite(int) int
         + isStarted() boolean
         + setOnPlayCallback(Runnable) void
         + setVisible(boolean) void
         + showExitConfirmation(Window) void$
         - showThemedAlert(Window, String, String) void$
-        - showThemedDialog(Window, String, String, ...) void$
+        - showThemedDialog(Window, String, String, String, Runnable, String, boolean) void$
         + writeScore(String, int) void$
-        + writeScore(String, int, int) void$
+        + writeScore(String, int, int, int) void$
         + writeScore(String, int, String) void$
         - readAllFromFile() List<String[]>$
         + loadTop10() void
@@ -410,6 +429,13 @@ namespace view {
         - earliestKeywordIndex(String, String[]) int
         - showSpecialBirbDialog(Window, String, String) void
         - createUIComponents() void
+    }
+
+    class CreditsDialog {
+        - onBackToMenuCallback: Runnable
+
+        + CreditsDialog()
+        + setOnBackToMenuCallback(Runnable) void
     }
 
     class GameOverDialog {
