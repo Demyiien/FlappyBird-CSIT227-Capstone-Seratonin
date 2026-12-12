@@ -551,6 +551,8 @@ public class StartFrame extends JFrame implements ActionListener {
     }
 
     // shared modal dialog builder for themed alerts and confirmation prompts
+    static void showThemedDialog(Window parent, String title, String message,
+                                 String primaryText, Runnable onPrimary, String secondaryText) {
     private static void showThemedDialog(Window parent, String title, String message,
                                          String primaryText, Runnable onPrimary, String secondaryText,
                                          boolean borderless) {
