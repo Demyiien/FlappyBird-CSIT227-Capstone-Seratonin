@@ -92,6 +92,8 @@ public class GameFacade {
             return;
         }
         SoundManager.load("select", "assets/sounds/bird-select.wav");
+        SoundManager.load("beibirb-select", "assets/sounds/beibirb-select.wav");
+        SoundManager.load("beibirb-playing", "assets/sounds/beibirb-playing.wav");
         SoundManager.load("fly", "assets/sounds/flappy-bird-fly.wav");
         SoundManager.load("point", "assets/sounds/flappy-bird-point.wav");
         SoundManager.load("hit", "assets/sounds/flappy-bird-die-punch.wav");

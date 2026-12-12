@@ -553,6 +553,9 @@ public class StartFrame extends JFrame implements ActionListener {
     // shared modal dialog builder for themed alerts and confirmation prompts
     static void showThemedDialog(Window parent, String title, String message,
                                  String primaryText, Runnable onPrimary, String secondaryText) {
+        showThemedDialog(parent, title, message, primaryText, onPrimary, secondaryText, false);
+    }
+
     private static void showThemedDialog(Window parent, String title, String message,
                                          String primaryText, Runnable onPrimary, String secondaryText,
                                          boolean borderless) {
@@ -1125,6 +1128,7 @@ public class StartFrame extends JFrame implements ActionListener {
                 showSpecialBirbDialog(this, specialBirbs[0][0], specialBirbs[0][1]);
 
             } else if (selectedBirbSprite == 2) {
+                SoundManager.play("beibirb-select");
                 showSpecialBirbDialog(this, specialBirbs[1][0], specialBirbs[1][1]);
             }
             lastSelectedBirbName = getSelectedBirbName();

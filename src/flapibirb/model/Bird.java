@@ -205,6 +205,7 @@ public class Bird implements BirdInterface {
     @Override
     public void die() {
         baseBirdImage = deadBirdImage;
+        SoundManager.stop("beibirb-playing");
         SoundManager.play("hit");
         SoundManager.play("die");
         isAlive = false;
