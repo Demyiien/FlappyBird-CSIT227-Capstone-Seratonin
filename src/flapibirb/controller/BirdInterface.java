@@ -21,6 +21,7 @@ public interface BirdInterface extends GObject {
     void setRotationAngle(double angleDegrees);
     double getRotationAngle();
     void setSprite(String imagePath);
+    void setDeadSprite(String imagePath);
 
     // Position
     int getRow();

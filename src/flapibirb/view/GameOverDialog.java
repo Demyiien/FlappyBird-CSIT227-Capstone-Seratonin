@@ -3,6 +3,8 @@ package flapibirb.view;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
@@ -208,7 +210,10 @@ public class GameOverDialog extends JDialog {
             }
         });
 
-        // Horizontal row holding the 3 bottom action buttons
+        // Horizontal row holding the 3 bottom action buttons (non-focusable so Space/Enter triggers restart prompt)
+        btnPlayAgain.setFocusable(false);
+        btnLeaderboard.setFocusable(false);
+        btnBackToMenu.setFocusable(false);
         JPanel pnlBtnRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 12, 0));
         pnlBtnRow.setOpaque(false);
         pnlBtnRow.add(btnPlayAgain);
@@ -234,6 +239,31 @@ public class GameOverDialog extends JDialog {
             @Override
             public void windowClosing(WindowEvent e) {
                 StartFrame.showExitConfirmation(GameOverDialog.this);
+            }
+        });
+
+        // Keyboard shortcut: pressing Space, W, or Enter asks whether to restart the game
+        InputMap im = getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+        ActionMap am = getRootPane().getActionMap();
+        im.put(KeyStroke.getKeyStroke(KeyEvent.VK_SPACE, 0), "promptRestart");
+        im.put(KeyStroke.getKeyStroke(KeyEvent.VK_W, 0), "promptRestart");
+        im.put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0), "promptRestart");
+        am.put("promptRestart", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                StartFrame.showThemedDialog(
+                        GameOverDialog.this,
+                        "Restart Game",
+                        "Would you like to restart the game?",
+                        "Restart",
+                        () -> {
+                            dispose();
+                            if (onPlayCallback != null) {
+                                onPlayCallback.run();
+                            }
+                        },
+                        "Cancel"
+                );
             }
         });
 

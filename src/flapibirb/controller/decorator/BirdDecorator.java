@@ -26,6 +26,7 @@ public abstract class BirdDecorator implements BirdInterface {
     @Override public void setRotationAngle(double a) { bird.setRotationAngle(a); }
     @Override public double getRotationAngle() { return bird.getRotationAngle(); }
     @Override public void setSprite(String imagePath) { bird.setSprite(imagePath); }
+    @Override public void setDeadSprite(String imagePath) { bird.setDeadSprite(imagePath); }
 
     @Override public Pipe.ObjectStatus getStatus() { return bird.getStatus(); }
     @Override  public void setStatus(Pipe.ObjectStatus s) { bird.setStatus(s); }

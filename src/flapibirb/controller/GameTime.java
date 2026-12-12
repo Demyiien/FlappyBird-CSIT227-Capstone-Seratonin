@@ -18,12 +18,15 @@ public class GameTime {
     private int nextBldg = 0;
     private int nextCloud = 0;
 
+
     public GameTime(Game game) {
         resetGameTime();
         JTable table = game.getGameTable();
         int rows = game.getRows();
 
         timer = new Timer(5, e -> {
+            int score = game.getScoreboard().getCounter();
+            int cameraSpeed = getSpeed(score);
             BirdInterface bird = game.getBird(); // when the bird is reset, it will grab a new bird instead of holding onto the dead one
             game.handleObjects();
 
@@ -31,21 +34,23 @@ public class GameTime {
                 if (ticks % 2 == 0) {
                     bird.updatePhysics(rows);
                 }
-                if (ticks % 7 == 0) {
+                if (ticks % cameraSpeed == 0) {
                     bird.setCol(bird.getCol() + 1);
                     game.setCameraX(game.getCameraX() + 1);
                 }
                 if (ticks == nextPipe) {
-                    game.addPipe();
-                    nextPipe += RANDOM.nextInt(100, 125);
+                    game.addPipe(getMaximumWidth(score));
+                    nextPipe += RANDOM.nextInt(15, 18) * cameraSpeed;
                 }
                 if (ticks == nextBldg) {
                     game.addGroundObject();
-                    nextBldg += game.getGroundObjects().getLast().getWidth() * 7;
+                    nextBldg += game.getGroundObjects().getLast().getWidth() * cameraSpeed;
                 }
                 if (ticks == nextCloud) {
                     game.addSkyObject();
-                    nextCloud += (game.getSkyObjects().getLast().getWidth() + RANDOM.nextInt(5, 15)) * 7;
+                    nextCloud += (
+                            game.getSkyObjects().getLast().getWidth() + RANDOM.nextInt(5, 15)
+                    ) * cameraSpeed;
                 }
 
                 // check floor and pipe collisions every tick so fast falls don't skip past
@@ -110,5 +115,24 @@ public class GameTime {
     public void reset() {
         timer.stop();
         ticks = 0;
+    }
+
+    public int getSpeed(int score) {
+        int speed = 7;
+        if (score >= 20) speed = 6;
+        if (score >= 50) speed = 5;
+        if (score >= 100) speed = 4;
+        if (score >= 250) speed = 3;
+
+        return speed;
+    }
+
+    public int getMaximumWidth(int score) {
+        int width = 2;
+        if (score >= 20) width = 3;
+        if (score >= 50) width = 4;
+        if (score >= 100) width = 5;
+
+        return width;
     }
 }
